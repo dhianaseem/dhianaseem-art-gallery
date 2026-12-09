@@ -1,0 +1,60 @@
+<%- include('partials/header') %>
+<section class="container page">
+  <div class="profile-head">
+    <span class="avatar xl"><% if (me.avatar_file_id) { %><img src="/f/<%= me.avatar_file_id %>" alt=""><% } else { %><%= me.name[0] %><% } %></span>
+    <div><h1><%= me.name %></h1><p class="muted"><%= me.email %> · <%= ROLES[me.role].label %></p>
+      <% if (level(me) >= ROLES.artist.level) { %><a href="/artists/<%= me.id %>">صفحه عمومی من ‹</a><% } %></div>
+  </div>
+  <div class="tabs" data-tabs>
+    <button data-tab="works" class="on">آثار من</button>
+    <% if (level(me) >= ROLES.artist.level) { %><button data-tab="submit">ارسال اثر جدید</button><% } %>
+    <button data-tab="profile">ویرایش پروفایل</button>
+    <button data-tab="password">تغییر رمز</button>
+  </div>
+  <div class="tab-pane on" id="tab-works">
+    <% if (!works.length) { %><p class="empty"><%= level(me) >= ROLES.artist.level ? 'هنوز اثری ارسال نکرده‌اید.' : 'برای ارسال اثر باید حساب هنرمند داشته باشید. از طریق صفحه تماس درخواست دهید.' %></p><% } %>
+    <table class="table"><% works.forEach(w => { %>
+      <tr><td><% if (w.image_file_id) { %><img class="thumb" src="/f/<%= w.image_file_id %>" alt=""><% } %></td>
+      <td><a href="/gallery/<%= encodeURIComponent(w.slug) %>"><%= w.title %></a></td>
+      <td><span class="status s-<%= w.status %>"><%= {published:'منتشر شده',pending:'در انتظار بررسی',draft:'پیش‌نویس',rejected:'رد شده'}[w.status] %></span></td>
+      <td><%= faDate(w.created_at) %></td><td>👁 <%= faNum(w.views) %></td></tr>
+    <% }) %></table>
+  </div>
+  <% if (level(me) >= ROLES.artist.level) { %>
+  <div class="tab-pane" id="tab-submit">
+    <form method="post" action="/account/submit" enctype="multipart/form-data" class="form">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <label>عنوان اثر *<input name="title" required maxlength="200"></label>
+      <label>تصویر اثر * (jpg, png, webp)<input type="file" name="image" accept="image/*" required></label>
+      <label>فایل قابل دانلود (اختیاری: PSD, AI, PDF, ZIP, …)<input type="file" name="download"></label>
+      <label>توضیحات<textarea name="description" rows="4"></textarea></label>
+      <div class="row3"><label>سال<input name="year"></label><label>ابعاد<input name="dimensions"></label><label>برچسب‌ها (با , جدا کنید)<input name="tags"></label></div>
+      <fieldset class="terms-pick">
+        <% const groups = {topic:'موضوع',technique:'تکنیک',branch:'شاخه هنری',period:'دوره'}; Object.entries(groups).forEach(([t,l]) => { %>
+          <div><b><%= l %></b><% terms.filter(x => x.type === t).forEach(x => { %><label class="check"><input type="checkbox" name="terms" value="<%= x.id %>"> <%= x.name %></label><% }) %></div>
+        <% }) %>
+      </fieldset>
+      <button class="btn btn-primary">ارسال برای بررسی</button>
+    </form>
+  </div>
+  <% } %>
+  <div class="tab-pane" id="tab-profile">
+    <form method="post" action="/account/profile" enctype="multipart/form-data" class="form narrow">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <label>نام<input name="name" value="<%= me.name %>" required></label>
+      <label>تصویر پروفایل<input type="file" name="avatar" accept="image/*"></label>
+      <label>بیوگرافی<textarea name="bio" rows="4"><%= me.bio %></textarea></label>
+      <button class="btn btn-primary">ذخیره</button>
+    </form>
+  </div>
+  <div class="tab-pane" id="tab-password">
+    <form method="post" action="/account/password" class="form narrow">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <label>رمز فعلی<input type="password" name="current" required dir="ltr"></label>
+      <label>رمز جدید<input type="password" name="password" required minlength="8" dir="ltr"></label>
+      <label>تکرار رمز جدید<input type="password" name="password2" required minlength="8" dir="ltr"></label>
+      <button class="btn btn-primary">تغییر رمز</button>
+    </form>
+  </div>
+</section>
+<%- include('partials/footer') %>

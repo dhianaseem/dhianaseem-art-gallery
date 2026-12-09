@@ -1,0 +1,9 @@
+<% if (pg.pages > 1) { const mk = p => { const u = new URLSearchParams(query); u.set('page', p); return '?' + u.toString(); }; %>
+<nav class="pagination">
+  <% if (pg.page > 1) { %><a href="<%= mk(pg.page - 1) %>">‹ قبلی</a><% } %>
+  <% for (let p = Math.max(1, pg.page - 3); p <= Math.min(pg.pages, pg.page + 3); p++) { %>
+    <a href="<%= mk(p) %>" class="<%= p === pg.page ? 'current' : '' %>"><%= faNum(p) %></a>
+  <% } %>
+  <% if (pg.page < pg.pages) { %><a href="<%= mk(pg.page + 1) %>">بعدی ›</a><% } %>
+</nav>
+<% } %>

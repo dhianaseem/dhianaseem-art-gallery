@@ -1,0 +1,7 @@
+<%- include('partials/header') %>
+<table class="table">
+  <thead><tr><th>زمان</th><th>کاربر</th><th>عملیات</th><th>جزئیات</th></tr></thead>
+  <% items.forEach(l => { %><tr><td><%= faDate(l.created_at) %> <small class="muted" dir="ltr"><%= l.created_at.slice(11) %> UTC</small></td><td><%= l.name || '—' %></td><td><code><%= l.action %></code></td><td><%= l.details %></td></tr><% }) %>
+</table>
+<%- include('../partials/pagination', { pg }) %>
+<%- include('partials/footer') %>

@@ -1,0 +1,11 @@
+<%- include('partials/header') %>
+<div class="toolbar"><a class="btn btn-primary" href="/admin/news/new">+ خبر جدید</a></div>
+<table class="table">
+  <thead><tr><th>عنوان</th><th>وضعیت</th><th>بازدید</th><th>تاریخ</th><th></th></tr></thead>
+  <% items.forEach(n => { %>
+  <tr><td><a href="/admin/news/<%= n.id %>"><%= n.title %></a></td><td><%= n.published ? 'منتشر شده' : 'پیش‌نویس' %></td><td><%= faNum(n.views) %></td><td><%= faDate(n.created_at) %></td>
+    <td class="ops"><a class="btn btn-sm" href="/news/<%= encodeURIComponent(n.slug) %>" target="_blank">نمایش</a>
+      <form method="post" action="/admin/news/<%= n.id %>/delete" data-confirm="خبر حذف شود؟"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger">حذف</button></form></td></tr>
+  <% }) %>
+</table>
+<%- include('partials/footer') %>

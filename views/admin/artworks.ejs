@@ -1,0 +1,35 @@
+<%- include('partials/header') %>
+<div class="toolbar">
+  <form method="get" class="inline-form">
+    <input type="search" name="q" value="<%= query.q || '' %>" placeholder="جستجو…">
+    <select name="status" onchange="this.form.submit()">
+      <option value="">همه وضعیت‌ها</option>
+      <% [['published','منتشر شده'],['pending','در انتظار بررسی'],['draft','پیش‌نویس'],['rejected','رد شده']].forEach(([v,l]) => { %><option value="<%= v %>" <%= query.status === v ? 'selected' : '' %>><%= l %></option><% }) %>
+    </select>
+    <button class="btn">فیلتر</button>
+  </form>
+  <a class="btn btn-primary" href="/admin/artworks/new">+ افزودن اثر</a>
+</div>
+<table class="table">
+  <thead><tr><th></th><th>عنوان</th><th>هنرمند</th><th>وضعیت</th><th>بازدید</th><th>تاریخ</th><th>عملیات</th></tr></thead>
+  <tbody>
+  <% items.forEach(a => { %>
+  <tr>
+    <td><% if (a.image_file_id) { %><img class="thumb" src="/f/<%= a.image_file_id %>" alt=""><% } %></td>
+    <td><a href="/admin/artworks/<%= a.id %>"><%= a.title %></a><%= a.featured ? ' ★' : '' %></td>
+    <td><%= a.artist_user || a.artist_name %></td>
+    <td><span class="status s-<%= a.status %>"><%= a.status %></span></td>
+    <td><%= faNum(a.views) %></td><td><%= faDate(a.created_at) %></td>
+    <td class="ops">
+      <% if (a.status !== 'published') { %><form method="post" action="/admin/artworks/<%= a.id %>/status"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="status" value="published"><button class="btn btn-sm btn-ok">انتشار</button></form><% } %>
+      <% if (a.status === 'pending') { %><form method="post" action="/admin/artworks/<%= a.id %>/status"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="status" value="rejected"><button class="btn btn-sm">رد</button></form><% } %>
+      <a class="btn btn-sm" href="/gallery/<%= encodeURIComponent(a.slug) %>" target="_blank">نمایش</a>
+      <form method="post" action="/admin/artworks/<%= a.id %>/delete" data-confirm="این اثر حذف شود؟"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger">حذف</button></form>
+    </td>
+  </tr>
+  <% }) %>
+  </tbody>
+</table>
+<% if (!items.length) { %><p class="empty">اثری یافت نشد.</p><% } %>
+<%- include('../partials/pagination', { pg }) %>
+<%- include('partials/footer') %>

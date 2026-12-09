@@ -1,0 +1,26 @@
+<%- include('partials/header') %>
+<div class="stat-grid">
+  <a href="/admin/artworks?status=published" class="stat"><b><%= faNum(stats.artworks) %></b>اثر منتشرشده</a>
+  <a href="/admin/artworks?status=pending" class="stat warn"><b><%= faNum(stats.pending) %></b>در انتظار بررسی</a>
+  <a href="/admin/users" class="stat"><b><%= faNum(stats.users) %></b>کاربر (<%= faNum(stats.artists) %> هنرمند)</a>
+  <a href="/admin/files" class="stat"><b><%= faNum(stats.files) %></b>فایل · <%= fmtSize(stats.size) %></a>
+  <div class="stat"><b><%= faNum(stats.views) %></b>بازدید آثار</div>
+  <div class="stat"><b><%= faNum(stats.downloads) %></b>دانلود</div>
+  <a href="/admin/news" class="stat"><b><%= faNum(stats.news) %></b>خبر</a>
+  <a href="/admin/courses" class="stat"><b><%= faNum(stats.courses) %></b>دوره</a>
+</div>
+<div class="quick">
+  <a class="btn btn-primary" href="/admin/artworks/new">+ افزودن اثر</a>
+  <a class="btn" href="/admin/files">⬆ بارگذاری فایل</a>
+  <a class="btn" href="/admin/news/new">+ خبر جدید</a>
+  <% if (level(user) >= ROLES.admin.level) { %><a class="btn" href="/admin/users/new?role=editor">+ افزودن مدیر</a><% } %>
+</div>
+<div class="two-col">
+  <div class="panel"><h2>آخرین آثار</h2>
+    <table class="table"><% recent.forEach(a => { %><tr><td><a href="/admin/artworks/<%= a.id %>"><%= a.title %></a></td><td><span class="status s-<%= a.status %>"><%= a.status %></span></td><td><%= faDate(a.created_at) %></td></tr><% }) %></table>
+  </div>
+  <div class="panel"><h2>آخرین فعالیت‌ها</h2>
+    <table class="table"><% logs.forEach(l => { %><tr><td><%= l.name || '—' %></td><td><%= l.action %></td><td class="muted"><%= l.details %></td></tr><% }) %></table>
+  </div>
+</div>
+<%- include('partials/footer') %>

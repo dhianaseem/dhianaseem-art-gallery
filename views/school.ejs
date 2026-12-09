@@ -1,0 +1,17 @@
+<%- include('partials/header') %>
+<section class="container page">
+  <h1>مدرسه هنر</h1>
+  <p class="muted">دوره‌های آموزش آنلاین گرافیک، پوستر، تصویرسازی و نرم‌افزارهای طراحی</p>
+  <div class="course-grid">
+    <% courses.forEach(c => { %>
+    <a class="course-card" href="/dars/<%= encodeURIComponent(c.slug) %>">
+      <div class="card-img"><% if (c.image_file_id) { %><img src="/f/<%= c.image_file_id %>" alt=""><% } else { %><span class="noimg">🎓</span><% } %></div>
+      <div class="card-body"><h3><%= c.title %></h3><p><%= c.summary %></p>
+        <div class="meta"><span><%= c.teacher ? 'مدرس: ' + c.teacher : '' %></span><span class="badge"><%= c.level %></span></div>
+        <div class="meta"><span><%= c.duration %></span><b><%= c.price %></b></div></div>
+    </a>
+    <% }) %>
+  </div>
+  <% if (!courses.length) { %><p class="empty">دوره‌ای موجود نیست.</p><% } %>
+</section>
+<%- include('partials/footer') %>

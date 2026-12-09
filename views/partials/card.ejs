@@ -1,0 +1,7 @@
+<a class="card" href="/gallery/<%= encodeURIComponent(a.slug) %>">
+  <div class="card-img"><% if (a.image_file_id) { %><img loading="lazy" src="/f/<%= a.image_file_id %>" alt="<%= a.title %>"><% } else { %><span class="noimg">بدون تصویر</span><% } %></div>
+  <div class="card-body">
+    <h3><%= a.title %></h3>
+    <div class="meta"><span><%= a.artist_user_name || a.artist_name || '—' %></span><span>👁 <%= faNum(a.views) %> · ♥ <%= faNum(a.likes) %></span></div>
+  </div>
+</a>

@@ -1,0 +1,20 @@
+<%- include('partials/header') %>
+<form method="post" class="form panel narrow">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <label>نام *<input name="name" required value="<%= u.name || '' %>"></label>
+  <label>ایمیل (نام کاربری ورود) *<input type="email" name="email" required dir="ltr" value="<%= u.email || '' %>"></label>
+  <label><%= u.id ? 'رمز عبور جدید (خالی = بدون تغییر)' : 'رمز عبور * (حداقل ۸ کاراکتر)' %>
+    <input type="password" name="password" dir="ltr" minlength="8" autocomplete="new-password" <%= u.id ? '' : 'required' %>></label>
+  <% if (u.id === user.id) { %>
+    <p class="muted">نقش شما: <%= ROLES[u.role].label %> (نقش و وضعیت حساب خودتان قابل تغییر نیست)</p>
+  <% } else { %>
+  <label>نقش / سطح دسترسی
+    <select name="role"><% roles.forEach(r => { %><option value="<%= r %>" <%= u.role === r ? 'selected' : '' %>><%= ROLES[r].label %></option><% }) %></select>
+  </label>
+  <label class="check"><input type="checkbox" name="active" value="1" <%= u.active ? 'checked' : '' %>> حساب فعال است</label>
+  <% } %>
+  <label>بیوگرافی<textarea name="bio" rows="3"><%= u.bio || '' %></textarea></label>
+  <button class="btn btn-primary">ذخیره</button>
+  <a class="btn" href="/admin/users">بازگشت</a>
+</form>
+<%- include('partials/footer') %>

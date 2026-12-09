@@ -1,0 +1,27 @@
+<%- include('partials/header') %>
+<form method="post" enctype="multipart/form-data" class="form admin-form">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="two-col">
+    <div class="panel"><h2>عمومی</h2>
+      <label>نام سایت<input name="site_name" value="<%= s.site_name %>"></label>
+      <label>شعار<input name="site_tagline" value="<%= s.site_tagline %>"></label>
+      <label>متن درباره ما<textarea name="about" rows="8"><%= s.about %></textarea></label>
+      <label>متن فوتر<input name="footer_text" value="<%= s.footer_text %>"></label>
+      <%- include('partials/filefield', { name: 'logo', label: 'لوگو', current: s.logo_file_id ? +s.logo_file_id : null, options: images, accept: 'image/*' }) %>
+    </div>
+    <div class="panel"><h2>تماس و شبکه‌های اجتماعی</h2>
+      <label>تلفن<input name="contact_phone" dir="ltr" value="<%= s.contact_phone %>"></label>
+      <label>ایمیل<input name="contact_email" dir="ltr" value="<%= s.contact_email %>"></label>
+      <label>نشانی<textarea name="contact_address" rows="2"><%= s.contact_address %></textarea></label>
+      <% [['social_instagram','اینستاگرام'],['social_telegram','تلگرام'],['social_x','ایکس'],['social_eitaa','ایتا']].forEach(([k,l]) => { %>
+        <label><%= l %> (لینک کامل)<input name="<%= k %>" dir="ltr" value="<%= s[k] || '' %>"></label>
+      <% }) %>
+      <h2>امکانات</h2>
+      <label>حداکثر حجم هر فایل (مگابایت)<input type="number" name="upload_max_mb" min="1" value="<%= s.upload_max_mb %>"></label>
+      <label class="check"><input type="checkbox" name="allow_registration" value="1" <%= s.allow_registration === '1' ? 'checked' : '' %>> ثبت‌نام کاربران فعال باشد</label>
+      <label class="check"><input type="checkbox" name="comments_moderation" value="1" <%= s.comments_moderation === '1' ? 'checked' : '' %>> نظرات پس از تأیید نمایش داده شوند</label>
+    </div>
+  </div>
+  <button class="btn btn-primary">ذخیره تنظیمات</button>
+</form>
+<%- include('partials/footer') %>

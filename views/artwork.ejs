@@ -1,0 +1,51 @@
+<%- include('partials/header') %>
+<section class="container page artwork">
+  <nav class="crumbs"><a href="/">خانه</a> / <a href="/gallery">گالری</a> / <span><%= a.title %></span></nav>
+  <% if (a.status !== 'published') { %><div class="alert alert-error">این اثر هنوز منتشر نشده است (وضعیت: <%= a.status %>)</div><% } %>
+  <div class="artwork-grid">
+    <div class="artwork-media">
+      <% if (img) { %><a href="/f/<%= img.id %>" target="_blank"><img src="/f/<%= img.id %>" alt="<%= a.title %>"></a><% } else { %><div class="noimg big">بدون تصویر</div><% } %>
+    </div>
+    <div class="artwork-info">
+      <h1><%= a.title %></h1>
+      <p class="artist-line">هنرمند:
+        <% if (a.artist_id) { %><a href="/artists/<%= a.artist_id %>"><%= a.artist_user_name || a.artist_name %></a><% } else { %><%= a.artist_name || '—' %><% } %>
+      </p>
+      <table class="facts">
+        <% Object.entries(TERM_TYPES).forEach(([type, label]) => { const ts = terms.filter(t => t.type === type); if (ts.length) { %>
+          <tr><th><%= label %></th><td><% ts.forEach((t, i) => { %><a href="/gallery?<%= type %>=<%= encodeURIComponent(t.slug) %>"><%= t.name %></a><%= i < ts.length - 1 ? '، ' : '' %><% }) %></td></tr>
+        <% } }) %>
+        <% if (a.year) { %><tr><th>سال</th><td><%= a.year %></td></tr><% } %>
+        <% if (a.dimensions) { %><tr><th>ابعاد</th><td><%= a.dimensions %></td></tr><% } %>
+        <tr><th>تاریخ انتشار</th><td><%= faDate(a.created_at) %></td></tr>
+        <tr><th>بازدید</th><td><%= faNum(a.views) %></td></tr>
+      </table>
+      <div class="actions">
+        <button class="btn like <%= liked ? 'liked' : '' %>" data-like="<%= a.id %>">♥ <span><%= faNum(a.likes) %></span></button>
+        <% if (dl) { %><a class="btn btn-primary" href="/download/<%= dl.id %>">⬇ دانلود فایل <bdi><%= dl.original_name.split('.').pop().toUpperCase() %></bdi> (<%= fmtSize(dl.size) %>)</a>
+        <% } else if (img) { %><a class="btn btn-primary" href="/download/<%= img.id %>">⬇ دانلود تصویر (<%= fmtSize(img.size) %>)</a><% } %>
+        <button class="btn btn-ghost" data-share>اشتراک‌گذاری</button>
+        <% if (isAdmin) { %><a class="btn btn-ghost" href="/admin/artworks/<%= a.id %>">ویرایش</a><% } %>
+      </div>
+      <% if (a.description) { %><div class="prose"><%= a.description %></div><% } %>
+      <% if (a.tags) { %><div class="chips small"><% a.tags.split(/[,،]/).map(s => s.trim()).filter(Boolean).forEach(t => { %><a class="chip" href="/search?q=<%= encodeURIComponent(t) %>">#<%= t %></a><% }) %></div><% } %>
+    </div>
+  </div>
+
+  <% if (related.length) { %>
+  <div class="section-head"><h2>آثار مرتبط</h2></div>
+  <div class="grid"><% related.forEach(r => { %><%- include('partials/card', { a: r }) %><% }) %></div>
+  <% } %>
+
+  <section id="comments" class="comments">
+    <h2>نظرات (<%= faNum(comments.length) %>)</h2>
+    <form method="post" action="/gallery/<%= a.id %>/comment" class="form">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <% if (!user) { %><input name="name" placeholder="نام شما" required maxlength="80"><% } %>
+      <textarea name="body" rows="3" placeholder="نظر خود را بنویسید…" required maxlength="2000"></textarea>
+      <button class="btn">ارسال نظر</button>
+    </form>
+    <% comments.forEach(c => { %><div class="comment"><b><%= c.name %></b> <small class="muted"><%= faDate(c.created_at) %></small><p><%= c.body %></p></div><% }) %>
+  </section>
+</section>
+<%- include('partials/footer') %>

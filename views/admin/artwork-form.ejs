@@ -1,0 +1,43 @@
+<%- include('partials/header') %>
+<form method="post" enctype="multipart/form-data" class="form admin-form">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="two-col wide-first">
+    <div class="panel">
+      <label>عنوان *<input name="title" required maxlength="200" value="<%= a.title || '' %>"></label>
+      <label>نامک (slug) — خالی = خودکار<input name="slug" value="<%= a.slug || '' %>"></label>
+      <label>توضیحات<textarea name="description" rows="6"><%= a.description || '' %></textarea></label>
+      <div class="row3">
+        <label>سال خلق اثر<input name="year" value="<%= a.year || '' %>"></label>
+        <label>ابعاد<input name="dimensions" value="<%= a.dimensions || '' %>"></label>
+        <label>برچسب‌ها (با , جدا)<input name="tags" value="<%= a.tags || '' %>"></label>
+      </div>
+      <fieldset class="terms-pick">
+        <% Object.entries(TERM_TYPES).forEach(([t, l]) => { %>
+          <div><b><%= l %></b><% terms.filter(x => x.type === t).forEach(x => { %><label class="check"><input type="checkbox" name="terms" value="<%= x.id %>" <%= selected.includes(x.id) ? 'checked' : '' %>> <%= x.name %></label><% }) %></div>
+        <% }) %>
+      </fieldset>
+    </div>
+    <div class="panel">
+      <label>وضعیت
+        <select name="status"><% [['published','منتشر شده'],['pending','در انتظار بررسی'],['draft','پیش‌نویس'],['rejected','رد شده']].forEach(([v,l]) => { %><option value="<%= v %>" <%= a.status === v ? 'selected' : '' %>><%= l %></option><% }) %></select>
+      </label>
+      <label class="check"><input type="checkbox" name="featured" value="1" <%= a.featured ? 'checked' : '' %>> نمایش در اسلایدر صفحه اصلی (ویژه)</label>
+      <label>هنرمند (کاربر سایت)
+        <select name="artist_id"><option value="">— بدون حساب —</option><% artists.forEach(u => { %><option value="<%= u.id %>" <%= a.artist_id === u.id ? 'selected' : '' %>><%= u.name %></option><% }) %></select>
+      </label>
+      <label>نام هنرمند (اگر حساب کاربری ندارد)<input name="artist_name" value="<%= a.artist_name || '' %>"></label>
+      <%- include('partials/filefield', { name: 'image', label: 'تصویر اثر', current: a.image_file_id, options: images, accept: 'image/*' }) %>
+      <%- include('partials/filefield', { name: 'download', label: 'فایل دانلود (PSD/AI/PDF/ZIP/…)', current: a.download_file_id, options: files }) %>
+      <button class="btn btn-primary btn-block">ذخیره</button>
+      <% if (a.id) { %><a class="btn btn-block" href="/gallery/<%= encodeURIComponent(a.slug) %>" target="_blank">مشاهده در سایت</a><% } %>
+    </div>
+  </div>
+</form>
+<% if (a.id) { %>
+<form method="post" action="/admin/artworks/<%= a.id %>/delete" data-confirm="اثر حذف شود؟" class="danger-zone">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <label class="check"><input type="checkbox" name="with_files" value="1"> فایل‌های مرتبط هم از سرور حذف شوند</label>
+  <button class="btn btn-danger">حذف اثر</button>
+</form>
+<% } %>
+<%- include('partials/footer') %>

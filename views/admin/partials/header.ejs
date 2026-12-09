@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= title %> | پنل مدیریت</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<link rel="stylesheet" href="/static/css/style.css">
+<link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body class="admin">
+<aside class="sidebar">
+  <a class="brand" href="/admin"><span class="brand-mark">◈</span> پنل مدیریت</a>
+  <% const badge = n => n ? `<i class="count">${faNum(n)}</i>` : ''; const lv = level(user); const ap = path.replace(/^\/admin/, '') || '/'; %>
+  <nav>
+    <a href="/admin" class="<%= ap === '/' ? 'active' : '' %>">📊 داشبورد</a>
+    <span class="nav-title">محتوا</span>
+    <a href="/admin/artworks" class="<%= ap.startsWith('/artworks') ? 'active' : '' %>">🖼 آثار هنری <%- badge(counts.pending) %></a>
+    <a href="/admin/terms" class="<%= ap.startsWith('/terms') ? 'active' : '' %>">🏷 دسته‌بندی‌ها</a>
+    <a href="/admin/files" class="<%= ap.startsWith('/files') ? 'active' : '' %>">📁 مدیریت فایل‌ها</a>
+    <a href="/admin/news" class="<%= ap.startsWith('/news') ? 'active' : '' %>">📰 اخبار</a>
+    <a href="/admin/courses" class="<%= ap.startsWith('/courses') ? 'active' : '' %>">🎓 مدرسه</a>
+    <a href="/admin/comments" class="<%= ap.startsWith('/comments') ? 'active' : '' %>">💬 نظرات <%- badge(counts.comments) %></a>
+    <% if (lv >= ROLES.admin.level) { %>
+    <span class="nav-title">مدیریت</span>
+    <a href="/admin/users" class="<%= ap.startsWith('/users') ? 'active' : '' %>">👥 کاربران و مدیران</a>
+    <a href="/admin/messages" class="<%= ap.startsWith('/messages') ? 'active' : '' %>">✉ پیام‌ها <%- badge(counts.messages) %></a>
+    <a href="/admin/settings" class="<%= ap.startsWith('/settings') ? 'active' : '' %>">⚙ تنظیمات</a>
+    <a href="/admin/logs" class="<%= ap.startsWith('/logs') ? 'active' : '' %>">📜 گزارش فعالیت‌ها</a>
+    <% } %>
+  </nav>
+  <div class="sidebar-foot">
+    <div><b><%= user.name %></b><small><%= ROLES[user.role].label %></small></div>
+    <a href="/" target="_blank">مشاهده سایت</a> · <a href="/account">حساب من</a>
+    <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="linklike">خروج</button></form>
+  </div>
+</aside>
+<div class="admin-main">
+  <div class="topbar"><button class="menu-toggle" onclick="document.body.classList.toggle('nav-open')">☰</button><h1><%= title %></h1></div>
+  <% if (flash.length) { %><div class="flashes"><% flash.forEach(f => { %><div class="alert alert-<%= f.type %>"><%= f.msg %></div><% }) %></div><% } %>

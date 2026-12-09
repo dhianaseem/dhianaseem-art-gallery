@@ -1,0 +1,31 @@
+<%- include('partials/header') %>
+<section class="container page gallery-layout">
+  <aside class="filters">
+    <form method="get" action="/gallery">
+      <input type="search" name="q" value="<%= q %>" placeholder="جستجو در آثار">
+      <% Object.entries(TERM_TYPES).forEach(([type, label]) => { %>
+        <label><%= label %>
+          <select name="<%= type %>" onchange="this.form.submit()">
+            <option value="">همه</option>
+            <% terms[type].forEach(t => { %><option value="<%= t.slug %>" <%= active[type] && active[type].id === t.id ? 'selected' : '' %>><%= t.name %> (<%= faNum(t.cnt) %>)</option><% }) %>
+          </select>
+        </label>
+      <% }) %>
+      <label>مرتب‌سازی
+        <select name="sort" onchange="this.form.submit()">
+          <% [['', 'جدیدترین'], ['popular', 'پربازدیدترین'], ['liked', 'محبوب‌ترین'], ['old', 'قدیمی‌ترین']].forEach(([v, l]) => { %><option value="<%= v %>" <%= (query.sort || '') === v ? 'selected' : '' %>><%= l %></option><% }) %>
+        </select>
+      </label>
+      <button class="btn btn-block">اعمال فیلتر</button>
+      <a class="btn btn-block btn-ghost" href="/gallery">حذف فیلترها</a>
+    </form>
+  </aside>
+  <div>
+    <h1><%= heading %> <small class="muted"><%= faNum(pg.total) %> اثر</small></h1>
+    <% if (items.length) { %>
+      <div class="grid"><% items.forEach(a => { %><%- include('partials/card', { a }) %><% }) %></div>
+      <%- include('partials/pagination', { pg }) %>
+    <% } else { %><p class="empty">اثری یافت نشد.</p><% } %>
+  </div>
+</section>
+<%- include('partials/footer') %>

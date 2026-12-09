@@ -1,0 +1,11 @@
+<%- include('partials/header') %>
+<section class="container page">
+  <h1>دسته‌بندی آثار</h1>
+  <% Object.entries(TERM_TYPES).forEach(([type, label]) => { %>
+    <h2 class="sub"><%= label %></h2>
+    <div class="tiles">
+      <% terms[type].forEach(t => { %><a href="/gallery?<%= type %>=<%= encodeURIComponent(t.slug) %>"><%= t.name %><small><%= faNum(t.cnt) %> اثر</small></a><% }) %>
+    </div>
+  <% }) %>
+</section>
+<%- include('partials/footer') %>

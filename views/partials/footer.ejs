@@ -1,0 +1,26 @@
+</main>
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <h4><%= site.site_name %></h4>
+      <p><%= (site.about || '').slice(0, 220) %>…</p>
+    </div>
+    <div>
+      <h4>دسترسی سریع</h4>
+      <a href="/gallery">گالری آثار</a><a href="/categories">دسته‌بندی‌ها</a><a href="/dars">مدرسه</a><a href="/news">اخبار</a><a href="/register">عضویت هنرمندان</a>
+    </div>
+    <div>
+      <h4>ارتباط با ما</h4>
+      <% if (site.contact_phone) { %><p>تلفن: <span dir="ltr"><%= site.contact_phone %></span></p><% } %>
+      <% if (site.contact_email) { %><p>ایمیل: <a href="mailto:<%= site.contact_email %>"><%= site.contact_email %></a></p><% } %>
+      <% if (site.contact_address) { %><p><%= site.contact_address %></p><% } %>
+      <div class="socials">
+        <% [['social_instagram','اینستاگرام'],['social_telegram','تلگرام'],['social_x','ایکس'],['social_eitaa','ایتا']].forEach(([k,l]) => { if (site[k]) { %><a href="<%= site[k] %>" target="_blank" rel="noopener"><%= l %></a><% } }) %>
+      </div>
+    </div>
+  </div>
+  <div class="copyright"><%= site.footer_text %> © <%= new Intl.DateTimeFormat('fa-IR', {year:'numeric'}).format(new Date()) %></div>
+</footer>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

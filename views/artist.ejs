@@ -1,0 +1,10 @@
+<%- include('partials/header') %>
+<section class="container page">
+  <div class="profile-head">
+    <span class="avatar xl"><% if (u.avatar_file_id) { %><img src="/f/<%= u.avatar_file_id %>" alt=""><% } else { %><%= u.name[0] %><% } %></span>
+    <div><h1><%= u.name %></h1><p class="muted">عضو از <%= faDate(u.created_at) %> · <%= faNum(works.length) %> اثر</p><% if (u.bio) { %><p><%= u.bio %></p><% } %></div>
+  </div>
+  <div class="grid"><% works.forEach(a => { %><%- include('partials/card', { a }) %><% }) %></div>
+  <% if (!works.length) { %><p class="empty">اثری منتشر نشده است.</p><% } %>
+</section>
+<%- include('partials/footer') %>

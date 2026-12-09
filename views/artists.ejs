@@ -1,0 +1,15 @@
+<%- include('partials/header') %>
+<section class="container page">
+  <h1>هنرمندان</h1>
+  <% if (!artists.length) { %><p class="empty">هنوز هنرمندی ثبت نشده است.</p><% } %>
+  <div class="artists-grid">
+    <% artists.forEach(u => { %>
+    <a class="artist-card" href="/artists/<%= u.id %>">
+      <span class="avatar lg"><% if (u.avatar_file_id) { %><img src="/f/<%= u.avatar_file_id %>" alt=""><% } else { %><%= u.name[0] %><% } %></span>
+      <b><%= u.name %></b><small><%= faNum(u.cnt) %> اثر</small>
+      <% if (u.bio) { %><p><%= u.bio.slice(0, 120) %></p><% } %>
+    </a>
+    <% }) %>
+  </div>
+</section>
+<%- include('partials/footer') %>

@@ -1,0 +1,77 @@
+<%- include('partials/header') %>
+<section class="hero">
+  <div class="container hero-inner">
+    <div>
+      <h1><%= site.site_name %></h1>
+      <p><%= site.site_tagline %></p>
+      <div class="hero-actions"><a class="btn btn-lg" href="/gallery">مشاهده گالری</a><a class="btn btn-lg btn-ghost light" href="/register">عضویت هنرمندان</a></div>
+      <div class="stats"><div><b><%= faNum(stats.works) %></b>اثر</div><div><b><%= faNum(stats.artists) %></b>هنرمند</div><div><b><%= faNum(stats.courses) %></b>دوره آموزشی</div></div>
+    </div>
+    <% if (featured.length) { %>
+    <div class="slider" data-slider>
+      <% featured.forEach((a, i) => { %>
+      <a class="slide <%= i === 0 ? 'on' : '' %>" href="/gallery/<%= encodeURIComponent(a.slug) %>">
+        <img src="/f/<%= a.image_file_id %>" alt="<%= a.title %>"><span><%= a.title %></span>
+      </a>
+      <% }) %>
+    </div>
+    <% } %>
+  </div>
+</section>
+
+<section class="container section">
+  <div class="section-head"><h2>موضوعات</h2><a href="/categories">همه دسته‌بندی‌ها ‹</a></div>
+  <div class="chips">
+    <% terms.topic.forEach(t => { %><a class="chip" href="/gallery?topic=<%= encodeURIComponent(t.slug) %>"><%= t.name %> <small><%= faNum(t.cnt) %></small></a><% }) %>
+  </div>
+</section>
+
+<section class="container section">
+  <div class="section-head"><h2>تازه‌ترین آثار</h2><a href="/gallery">مشاهده همه ‹</a></div>
+  <% if (latest.length) { %>
+  <div class="grid"><% latest.forEach(a => { %><%- include('partials/card', { a }) %><% }) %></div>
+  <% } else { %><p class="empty">هنوز اثری منتشر نشده است. از پنل مدیریت اولین اثر را اضافه کنید.</p><% } %>
+</section>
+
+<section class="container section two-col">
+  <div>
+    <div class="section-head"><h2>شاخه‌های هنری</h2></div>
+    <div class="tiles"><% terms.branch.forEach(t => { %><a href="/gallery?branch=<%= encodeURIComponent(t.slug) %>"><%= t.name %><small><%= faNum(t.cnt) %> اثر</small></a><% }) %></div>
+  </div>
+  <div>
+    <div class="section-head"><h2>تکنیک‌ها</h2></div>
+    <div class="chips"><% terms.technique.forEach(t => { %><a class="chip" href="/gallery?technique=<%= encodeURIComponent(t.slug) %>"><%= t.name %></a><% }) %></div>
+  </div>
+</section>
+
+<% if (popular.length) { %>
+<section class="container section">
+  <div class="section-head"><h2>پربازدیدترین‌ها</h2><a href="/gallery?sort=popular">مشاهده همه ‹</a></div>
+  <div class="grid"><% popular.forEach(a => { %><%- include('partials/card', { a }) %><% }) %></div>
+</section>
+<% } %>
+
+<% if (artists.length) { %>
+<section class="container section">
+  <div class="section-head"><h2>هنرمندان</h2><a href="/artists">همه هنرمندان ‹</a></div>
+  <div class="artists-row">
+    <% artists.forEach(u => { %><a href="/artists/<%= u.id %>" class="artist"><span class="avatar"><% if (u.avatar_file_id) { %><img src="/f/<%= u.avatar_file_id %>" alt=""><% } else { %><%= u.name[0] %><% } %></span><b><%= u.name %></b><small><%= faNum(u.cnt) %> اثر</small></a><% }) %>
+  </div>
+</section>
+<% } %>
+
+<section class="container section two-col">
+  <div>
+    <div class="section-head"><h2>مدرسه هنر</h2><a href="/dars">همه دوره‌ها ‹</a></div>
+    <div class="list">
+      <% courses.forEach(c => { %><a class="list-item" href="/dars/<%= encodeURIComponent(c.slug) %>"><b><%= c.title %></b><small><%= c.level %> · <%= c.duration %> · <%= c.price %></small></a><% }) %>
+    </div>
+  </div>
+  <div>
+    <div class="section-head"><h2>اخبار و اطلاعیه‌ها</h2><a href="/news">همه اخبار ‹</a></div>
+    <div class="list">
+      <% news.forEach(n => { %><a class="list-item" href="/news/<%= encodeURIComponent(n.slug) %>"><b><%= n.title %></b><small><%= faDate(n.created_at) %></small></a><% }) %>
+    </div>
+  </div>
+</section>
+<%- include('partials/footer') %>

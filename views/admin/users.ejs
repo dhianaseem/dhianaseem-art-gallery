@@ -1,0 +1,34 @@
+<%- include('partials/header') %>
+<div class="toolbar">
+  <form method="get" class="inline-form">
+    <input type="search" name="q" value="<%= query.q || '' %>" placeholder="نام یا ایمیل…">
+    <select name="role" onchange="this.form.submit()"><option value="">همه نقش‌ها</option>
+      <% Object.entries(ROLES).forEach(([k, r]) => { %><option value="<%= k %>" <%= query.role === k ? 'selected' : '' %>><%= r.label %></option><% }) %></select>
+    <button class="btn">جستجو</button>
+  </form>
+  <div><a class="btn btn-primary" href="/admin/users/new?role=editor">+ افزودن مدیر / ویراستار</a> <a class="btn" href="/admin/users/new?role=artist">+ افزودن هنرمند</a></div>
+</div>
+<div class="panel roles-help">
+  <b>سطوح دسترسی:</b>
+  <span><i class="role r-superadmin">مدیر کل</i> همه امکانات + مدیریت مدیران</span>
+  <span><i class="role r-admin">مدیر</i> محتوا، فایل‌ها، کاربران (به‌جز مدیران)، پیام‌ها، تنظیمات</span>
+  <span><i class="role r-editor">ویراستار</i> آثار، فایل‌ها، اخبار، دوره‌ها، نظرات</span>
+  <span><i class="role r-artist">هنرمند</i> ارسال اثر برای بررسی</span>
+  <span><i class="role r-user">کاربر</i> پسندیدن و نظر دادن</span>
+</div>
+<table class="table">
+  <thead><tr><th>نام</th><th>ایمیل</th><th>نقش</th><th>آثار</th><th>وضعیت</th><th>آخرین ورود</th><th></th></tr></thead>
+  <% items.forEach(u => { %>
+  <tr>
+    <td><%= u.name %><%= u.id === user.id ? ' (شما)' : '' %></td><td dir="ltr"><%= u.email %></td>
+    <td><i class="role r-<%= u.role %>"><%= ROLES[u.role].label %></i></td><td><%= faNum(u.works) %></td>
+    <td><%= u.active ? 'فعال' : '⛔ غیرفعال' %></td><td><%= u.last_login ? faDate(u.last_login) : '—' %></td>
+    <td class="ops">
+      <% if (canManage(u.role) || u.id === user.id) { %><a class="btn btn-sm" href="/admin/users/<%= u.id %>">ویرایش</a><% } %>
+      <% if (canManage(u.role) && u.id !== user.id) { %><form method="post" action="/admin/users/<%= u.id %>/delete" data-confirm="کاربر «<%= u.name %>» حذف شود؟"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger">حذف</button></form><% } %>
+    </td>
+  </tr>
+  <% }) %>
+</table>
+<%- include('../partials/pagination', { pg }) %>
+<%- include('partials/footer') %>

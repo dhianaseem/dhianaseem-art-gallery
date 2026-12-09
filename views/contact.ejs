@@ -1,0 +1,22 @@
+<%- include('partials/header') %>
+<section class="container page two-col">
+  <div>
+    <h1>تماس با ما</h1>
+    <form method="post" action="/contact" class="form">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <label>نام *<input name="name" required maxlength="100" value="<%= user ? user.name : '' %>"></label>
+      <label>ایمیل<input type="email" name="email" maxlength="200" dir="ltr" value="<%= user ? user.email : '' %>"></label>
+      <label>موضوع<input name="subject" maxlength="200" value="<%= query.subject || '' %>"></label>
+      <label>پیام *<textarea name="body" rows="6" required maxlength="5000"></textarea></label>
+      <button class="btn btn-primary">ارسال پیام</button>
+    </form>
+  </div>
+  <div class="contact-info">
+    <h2>اطلاعات تماس</h2>
+    <% if (site.contact_phone) { %><p><b>تلفن:</b> <span dir="ltr"><%= site.contact_phone %></span></p><% } %>
+    <% if (site.contact_email) { %><p><b>ایمیل:</b> <%= site.contact_email %></p><% } %>
+    <% if (site.contact_address) { %><p><b>نشانی:</b> <%= site.contact_address %></p><% } %>
+    <% if (!site.contact_phone && !site.contact_email && !site.contact_address) { %><p class="muted">اطلاعات تماس از بخش تنظیمات پنل مدیریت قابل ویرایش است.</p><% } %>
+  </div>
+</section>
+<%- include('partials/footer') %>
