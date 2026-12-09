@@ -18,7 +18,7 @@
     <td><% if (a.image_file_id) { %><img class="thumb" src="/f/<%= a.image_file_id %>" alt=""><% } %></td>
     <td><a href="/admin/artworks/<%= a.id %>"><%= a.title %></a><%= a.featured ? ' ★' : '' %></td>
     <td><%= a.artist_user || a.artist_name %></td>
-    <td><span class="status s-<%= a.status %>"><%= a.status %></span></td>
+    <td><span class="status s-<%= a.status %>"><%= {published:'منتشر شده',pending:'در انتظار بررسی',draft:'پیش‌نویس',rejected:'رد شده'}[a.status] %></span></td>
     <td><%= faNum(a.views) %></td><td><%= faDate(a.created_at) %></td>
     <td class="ops">
       <% if (a.status !== 'published') { %><form method="post" action="/admin/artworks/<%= a.id %>/status"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="status" value="published"><button class="btn btn-sm btn-ok">انتشار</button></form><% } %>

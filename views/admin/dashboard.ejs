@@ -17,7 +17,7 @@
 </div>
 <div class="two-col">
   <div class="panel"><h2>آخرین آثار</h2>
-    <table class="table"><% recent.forEach(a => { %><tr><td><a href="/admin/artworks/<%= a.id %>"><%= a.title %></a></td><td><span class="status s-<%= a.status %>"><%= a.status %></span></td><td><%= faDate(a.created_at) %></td></tr><% }) %></table>
+    <table class="table"><% recent.forEach(a => { %><tr><td><a href="/admin/artworks/<%= a.id %>"><%= a.title %></a></td><td><span class="status s-<%= a.status %>"><%= {published:'منتشر شده',pending:'در انتظار بررسی',draft:'پیش‌نویس',rejected:'رد شده'}[a.status] %></span></td><td><%= faDate(a.created_at) %></td></tr><% }) %></table>
   </div>
   <div class="panel"><h2>آخرین فعالیت‌ها</h2>
     <table class="table"><% logs.forEach(l => { %><tr><td><%= l.name || '—' %></td><td><%= l.action %></td><td class="muted"><%= l.details %></td></tr><% }) %></table>
