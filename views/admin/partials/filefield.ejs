@@ -1,17 +1,16 @@
-<%# حقل ملف: رفع جديد أو اختيار من المكتبة أو إزالة. المتغيرات: name, label, current, options, accept %>
 <div class="filefield">
   <b><%= label %></b>
   <% if (current) { %>
     <div class="current"><% const f = options.find(o => o.id === current); %>
       <% if (f && /^image\//.test(f.mime)) { %><img src="/f/<%= current %>" alt=""><% } %>
-      <a href="/f/<%= current %>" target="_blank"><%= f ? f.original_name : 'فایل #' + current %></a>
-      <label class="check"><input type="checkbox" name="<%= name %>_remove" value="1"> حذف</label>
+      <a href="/f/<%= current %>" target="_blank"><%= f ? f.original_name : '#' + current %></a>
+      <label class="check"><input type="checkbox" name="<%= name %>_remove" value="1"> <%= t('remove') %></label>
     </div>
   <% } %>
-  <label>بارگذاری فایل جدید<input type="file" name="<%= name %>" <%- typeof accept !== 'undefined' ? `accept="${accept}"` : '' %>></label>
-  <label>یا انتخاب از کتابخانه فایل‌ها
+  <label><%= t('upload_new') %><input type="file" name="<%= name %>" <%- typeof accept !== 'undefined' ? `accept="${accept}"` : '' %>></label>
+  <label><%= t('or_pick') %>
     <select name="<%= name %>_existing"><option value="">—</option>
-      <% options.forEach(o => { %><option value="<%= o.id %>"><%= o.title || o.original_name %> (<%= fmtSize(o.size) %>)</option><% }) %>
+      <% options.forEach(o => { %><option value="<%= o.id %>"><%= o.title || o.original_name %> (<%= fsize(o.size) %>)</option><% }) %>
     </select>
   </label>
 </div>

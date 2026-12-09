@@ -1,33 +1,33 @@
 <%- include('partials/header') %>
 <div class="panel upload-panel">
-  <h2>بارگذاری فایل</h2>
+  <h2><%= t('upload_file') %></h2>
   <form method="post" action="/admin/files" enctype="multipart/form-data" class="dropzone" data-dropzone>
     <input type="hidden" name="_csrf" value="<%= csrf %>">
-    <div class="dz-area"><p>فایل‌ها را اینجا بکشید و رها کنید یا کلیک کنید (حداکثر ۲۰ فایل، هر فایل تا <%= faNum(maxMb) %> مگابایت)</p>
+    <div class="dz-area"><p><%= t('dropzone_hint', { n: num(maxMb) }) %></p>
       <input type="file" name="files" multiple required><div class="dz-list"></div></div>
     <div class="inline-form">
-      <label>پوشه <input name="folder" list="folders" value="<%= query.folder || 'عمومی' %>"></label>
+      <label><%= t('folder') %> <input name="folder" list="folders" value="<%= query.folder || 'General' %>"></label>
       <datalist id="folders"><% folders.forEach(f => { %><option value="<%= f.folder %>"><% }) %></datalist>
-      <button class="btn btn-primary">⬆ بارگذاری</button>
+      <button class="btn btn-primary">⬆ <%= t('upload') %></button>
     </div>
     <div class="progress" hidden><div></div><span></span></div>
-    <p class="muted small">پسوندهای مجاز: <%= Object.values(allowed).flat().join(' ') %></p>
+    <p class="muted small"><%= t('allowed_ext') %>: <span dir="ltr"><%= Object.values(allowed).flat().join(' ') %></span></p>
   </form>
 </div>
 <div class="files-layout">
   <aside class="panel">
-    <h3>پوشه‌ها</h3>
-    <a href="/admin/files" class="<%= !query.folder ? 'active' : '' %>">همه فایل‌ها</a>
-    <% folders.forEach(f => { %><a href="/admin/files?folder=<%= encodeURIComponent(f.folder) %>" class="<%= query.folder === f.folder ? 'active' : '' %>">📁 <%= f.folder %> <small><%= faNum(f.c) %> · <%= fmtSize(f.s) %></small></a><% }) %>
+    <h3><%= t('folders') %></h3>
+    <a href="/admin/files" class="<%= !query.folder ? 'active' : '' %>"><%= t('all_files') %></a>
+    <% folders.forEach(f => { %><a href="/admin/files?folder=<%= encodeURIComponent(f.folder) %>" class="<%= query.folder === f.folder ? 'active' : '' %>">📁 <%= f.folder %> <small><%= num(f.c) %> · <%= fsize(f.s) %></small></a><% }) %>
   </aside>
   <div>
     <form method="get" class="toolbar inline-form">
       <% if (query.folder) { %><input type="hidden" name="folder" value="<%= query.folder %>"><% } %>
-      <input type="search" name="q" value="<%= query.q || '' %>" placeholder="جستجوی نام فایل…">
-      <select name="type" onchange="this.form.submit()"><option value="">همه انواع</option>
-        <% [['image','تصاویر'],['media','ویدیو و صوت'],['other','اسناد و سایر']].forEach(([v,l]) => { %><option value="<%= v %>" <%= query.type === v ? 'selected' : '' %>><%= l %></option><% }) %></select>
-      <button class="btn">جستجو</button>
-      <span class="muted"><%= faNum(pg.total) %> فایل</span>
+      <input type="search" name="q" value="<%= query.q || '' %>" placeholder="<%= t('search_files') %>">
+      <select name="type" onchange="this.form.submit()"><option value=""><%= t('all_types') %></option>
+        <% [['image','images'],['media','media'],['other','docs_other']].forEach(([v,k]) => { %><option value="<%= v %>" <%= query.type === v ? 'selected' : '' %>><%= t(k) %></option><% }) %></select>
+      <button class="btn"><%= t('search') %></button>
+      <span class="muted"><%= t('n_files', { n: num(pg.total) }) %></span>
     </form>
     <div class="file-grid">
       <% items.forEach(f => { const img = /^image\//.test(f.mime); %>
@@ -35,19 +35,19 @@
         <a class="file-prev" href="/f/<%= f.id %>" target="_blank"><% if (img) { %><img loading="lazy" src="/f/<%= f.id %>" alt=""><% } else { %><span class="ext"><%= f.original_name.split('.').pop().toUpperCase() %></span><% } %></a>
         <form method="post" action="/admin/files/<%= f.id %>" class="file-meta">
           <input type="hidden" name="_csrf" value="<%= csrf %>">
-          <input name="title" value="<%= f.title %>" title="عنوان">
-          <input name="folder" value="<%= f.folder %>" list="folders" title="پوشه">
-          <small class="muted"><%= fmtSize(f.size) %> · <%= faDate(f.created_at) %> · <%= f.uploader || '—' %> · ⬇<%= faNum(f.downloads) %></small>
+          <input name="title" value="<%= f.title %>" title="<%= t('title') %>">
+          <input name="folder" value="<%= f.folder %>" list="folders" title="<%= t('folder') %>">
+          <small class="muted"><%= fsize(f.size) %> · <%= fdate(f.created_at) %> · <%= f.uploader || '—' %> · ⬇<%= num(f.downloads) %></small>
           <div class="file-ops">
-            <button class="btn btn-sm">ذخیره</button>
-            <button type="button" class="btn btn-sm" data-copy="<%= '/download/' + f.id %>">کپی لینک</button>
-            <button class="btn btn-sm btn-danger" formaction="/admin/files/<%= f.id %>/delete" data-confirm-btn="فایل «<%= f.original_name %>» برای همیشه حذف شود؟">حذف</button>
+            <button class="btn btn-sm"><%= t('save') %></button>
+            <button type="button" class="btn btn-sm" data-copy="<%= '/download/' + f.id %>"><%= t('copy_link') %></button>
+            <button class="btn btn-sm btn-danger" formaction="/admin/files/<%= f.id %>/delete" data-confirm-btn="<%= t('confirm_delete_x', { x: f.original_name }) %>"><%= t('delete') %></button>
           </div>
         </form>
       </div>
       <% }) %>
     </div>
-    <% if (!items.length) { %><p class="empty">فایلی وجود ندارد.</p><% } %>
+    <% if (!items.length) { %><p class="empty"><%= t('no_files') %></p><% } %>
     <%- include('../partials/pagination', { pg }) %>
   </div>
 </div>

@@ -1,35 +1,36 @@
 <%- include('partials/header') %>
 <div class="toolbar">
   <form method="get" class="inline-form">
-    <input type="search" name="q" value="<%= query.q || '' %>" placeholder="جستجو…">
+    <input type="search" name="q" value="<%= query.q || '' %>" placeholder="<%= t('search') %>…">
     <select name="status" onchange="this.form.submit()">
-      <option value="">همه وضعیت‌ها</option>
-      <% [['published','منتشر شده'],['pending','در انتظار بررسی'],['draft','پیش‌نویس'],['rejected','رد شده']].forEach(([v,l]) => { %><option value="<%= v %>" <%= query.status === v ? 'selected' : '' %>><%= l %></option><% }) %>
+      <option value=""><%= t('all_statuses') %></option>
+      <% STATUSES.forEach(v => { %><option value="<%= v %>" <%= query.status === v ? 'selected' : '' %>><%= t('st_' + v) %></option><% }) %>
     </select>
-    <button class="btn">فیلتر</button>
+    <button class="btn"><%= t('filter') %></button>
   </form>
-  <a class="btn btn-primary" href="/admin/artworks/new">+ افزودن اثر</a>
+  <a class="btn btn-primary" href="/admin/artworks/new">+ <%= t('add_artwork') %></a>
 </div>
 <table class="table">
-  <thead><tr><th></th><th>عنوان</th><th>هنرمند</th><th>وضعیت</th><th>بازدید</th><th>تاریخ</th><th>عملیات</th></tr></thead>
+  <thead><tr><th></th><th><%= t('title') %></th><th><%= t('artist') %></th><th><%= t('status') %></th><th><%= t('views') %></th><th><%= t('date') %></th><th><%= t('actions') %></th></tr></thead>
   <tbody>
   <% items.forEach(a => { %>
   <tr>
     <td><% if (a.image_file_id) { %><img class="thumb" src="/f/<%= a.image_file_id %>" alt=""><% } %></td>
-    <td><a href="/admin/artworks/<%= a.id %>"><%= a.title %></a><%= a.featured ? ' ★' : '' %></td>
+    <td><a href="/admin/artworks/<%= a.id %>"><%= L(a, 'title') %></a><%= a.featured ? ' ★' : '' %>
+      <div class="lang-dots"><% CODES.forEach(l => { const v = a[l === 'fa' ? 'title' : 'title_' + l]; %><i class="<%= v ? 'has' : '' %>" title="<%= LANGS[l].name %>"><%= l.toUpperCase() %></i><% }) %></div></td>
     <td><%= a.artist_user || a.artist_name %></td>
-    <td><span class="status s-<%= a.status %>"><%= {published:'منتشر شده',pending:'در انتظار بررسی',draft:'پیش‌نویس',rejected:'رد شده'}[a.status] %></span></td>
-    <td><%= faNum(a.views) %></td><td><%= faDate(a.created_at) %></td>
+    <td><span class="status s-<%= a.status %>"><%= t('st_' + a.status) %></span></td>
+    <td><%= num(a.views) %></td><td><%= fdate(a.created_at) %></td>
     <td class="ops">
-      <% if (a.status !== 'published') { %><form method="post" action="/admin/artworks/<%= a.id %>/status"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="status" value="published"><button class="btn btn-sm btn-ok">انتشار</button></form><% } %>
-      <% if (a.status === 'pending') { %><form method="post" action="/admin/artworks/<%= a.id %>/status"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="status" value="rejected"><button class="btn btn-sm">رد</button></form><% } %>
-      <a class="btn btn-sm" href="/gallery/<%= encodeURIComponent(a.slug) %>" target="_blank">نمایش</a>
-      <form method="post" action="/admin/artworks/<%= a.id %>/delete" data-confirm="این اثر حذف شود؟"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger">حذف</button></form>
+      <% if (a.status !== 'published') { %><form method="post" action="/admin/artworks/<%= a.id %>/status"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="status" value="published"><button class="btn btn-sm btn-ok"><%= t('publish') %></button></form><% } %>
+      <% if (a.status === 'pending') { %><form method="post" action="/admin/artworks/<%= a.id %>/status"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="status" value="rejected"><button class="btn btn-sm"><%= t('reject') %></button></form><% } %>
+      <a class="btn btn-sm" href="/gallery/<%= encodeURIComponent(a.slug) %>" target="_blank"><%= t('view') %></a>
+      <form method="post" action="/admin/artworks/<%= a.id %>/delete" data-confirm="<%= t('confirm_delete_x', { x: L(a, 'title') }) %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger"><%= t('delete') %></button></form>
     </td>
   </tr>
   <% }) %>
   </tbody>
 </table>
-<% if (!items.length) { %><p class="empty">اثری یافت نشد.</p><% } %>
+<% if (!items.length) { %><p class="empty"><%= t('no_works_found') %></p><% } %>
 <%- include('../partials/pagination', { pg }) %>
 <%- include('partials/footer') %>

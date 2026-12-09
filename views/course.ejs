@@ -1,17 +1,17 @@
 <%- include('partials/header') %>
 <section class="container page narrow">
-  <nav class="crumbs"><a href="/dars">مدرسه</a> / <span><%= c.title %></span></nav>
-  <h1><%= c.title %></h1>
+  <nav class="crumbs"><a href="/dars"><%= t('school') %></a> / <span><%= L(c, 'title') %></span></nav>
+  <h1><%= L(c, 'title') %></h1>
   <% if (c.image_file_id) { %><img class="cover" src="/f/<%= c.image_file_id %>" alt=""><% } %>
   <table class="facts">
-    <% if (c.teacher) { %><tr><th>مدرس</th><td><%= c.teacher %></td></tr><% } %>
-    <tr><th>سطح</th><td><%= c.level %></td></tr>
-    <% if (c.duration) { %><tr><th>مدت</th><td><%= c.duration %></td></tr><% } %>
-    <tr><th>هزینه</th><td><%= c.price %></td></tr>
+    <% if (c.teacher) { %><tr><th><%= t('teacher') %></th><td><%= c.teacher %></td></tr><% } %>
+    <% if (L(c, 'level')) { %><tr><th><%= t('level') %></th><td><%= L(c, 'level') %></td></tr><% } %>
+    <% if (L(c, 'duration')) { %><tr><th><%= t('duration') %></th><td><%= L(c, 'duration') %></td></tr><% } %>
+    <% if (L(c, 'price')) { %><tr><th><%= t('price') %></th><td><%= L(c, 'price') %></td></tr><% } %>
   </table>
-  <p class="lead"><%= c.summary %></p>
-  <div class="prose"><%= c.body %></div>
-  <% if (att) { %><a class="btn btn-primary" href="/download/<%= att.id %>">⬇ دانلود فایل دوره (<%= fmtSize(att.size) %>)</a><% } %>
-  <a class="btn btn-ghost" href="/contact?subject=<%= encodeURIComponent('ثبت‌نام در ' + c.title) %>">درخواست ثبت‌نام</a>
+  <p class="lead"><%= L(c, 'summary') %></p>
+  <div class="prose"><%= L(c, 'body') %></div>
+  <% if (att) { %><a class="btn btn-primary" href="/download/<%= att.id %>">⬇ <%= t('download_course_file') %> (<%= fsize(att.size) %>)</a><% } %>
+  <a class="btn btn-ghost" href="/contact?subject=<%= encodeURIComponent(t('enroll_in', { x: L(c, 'title') })) %>"><%= t('request_enroll') %></a>
 </section>
 <%- include('partials/footer') %>

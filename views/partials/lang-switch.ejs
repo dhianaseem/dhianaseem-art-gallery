@@ -1,0 +1,3 @@
+<div class="lang-switch" title="<%= t('language') %>">
+  <% Object.entries(LANGS).forEach(([code, l]) => { %><a href="/lang/<%= code %>" class="<%= code === lang ? 'on' : '' %>" lang="<%= code %>"><%= l.name %></a><% }) %>
+</div>

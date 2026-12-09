@@ -62,7 +62,7 @@ function makeUpload(onlyImages = false) {
       file.originalname = Buffer.from(file.originalname, 'latin1').toString('utf8');
       const ext = path.extname(file.originalname).toLowerCase();
       const list = onlyImages ? IMAGE_EXT : ALL_EXT;
-      if (!list.includes(ext)) return cb(new Error(`نوع الملف غير مسموح: ${ext || 'بدون امتداد'}`));
+      if (!list.includes(ext)) return cb(new Error(req.t('file_type', { x: ext || req.t('no_ext') })));
       cb(null, true);
     },
   });
@@ -73,7 +73,7 @@ function upload(fields, onlyImages = false) {
   return (req, res, next) => {
     makeUpload(onlyImages).fields(fields)(req, res, err => {
       if (err) {
-        const msg = err.code === 'LIMIT_FILE_SIZE' ? 'حجم الملف أكبر من الحد المسموح' : err.message;
+        const msg = err.code === 'LIMIT_FILE_SIZE' ? req.t('file_too_big') : err.message;
         flash(req, 'error', msg);
         return back(req, res);
       }
@@ -83,11 +83,11 @@ function upload(fields, onlyImages = false) {
 }
 
 // حفظ ملف مرفوع في جدول files وإرجاع رقمه
-function saveFile(file, userId, folder = 'عمومی', title = '') {
+function saveFile(file, userId, folder = 'General', title = '') {
   if (!file) return null;
   const rel = path.relative(UPLOAD_DIR, file.path).split(path.sep).join('/');
   const r = db.prepare('INSERT INTO files(title,original_name,stored_name,mime,size,folder,uploaded_by) VALUES (?,?,?,?,?,?,?)')
-    .run(title || file.originalname, file.originalname, rel, file.mimetype, file.size, folder || 'عمومی', userId || null);
+    .run(title || file.originalname, file.originalname, rel, file.mimetype, file.size, folder || 'General', userId || null);
   return r.lastInsertRowid;
 }
 
@@ -105,22 +105,22 @@ function isImage(f) { return f && IMAGE_EXT.includes(path.extname(f.original_nam
 
 // ---------- الصلاحيات ----------
 const ROLES = {
-  superadmin: { label: 'مدیر کل', level: 100 },
-  admin: { label: 'مدیر', level: 80 },
-  editor: { label: 'ویراستار محتوا', level: 50 },
-  artist: { label: 'هنرمند', level: 20 },
-  user: { label: 'کاربر', level: 10 },
+  superadmin: { level: 100 },
+  admin: { level: 80 },
+  editor: { level: 50 },
+  artist: { level: 20 },
+  user: { level: 10 },
 };
 const level = u => (u && ROLES[u.role] ? ROLES[u.role].level : 0);
 
 function requireLogin(req, res, next) {
-  if (!req.user) { flash(req, 'error', 'ابتدا وارد حساب کاربری شوید'); return res.redirect('/login?next=' + encodeURIComponent(req.originalUrl)); }
+  if (!req.user) { flash(req, 'error', req.t('login_first')); return res.redirect('/login?next=' + encodeURIComponent(req.originalUrl)); }
   next();
 }
 function requireRole(minRole) {
   return (req, res, next) => {
     if (!req.user) return res.redirect('/login?next=' + encodeURIComponent(req.originalUrl));
-    if (level(req.user) < ROLES[minRole].level) return res.status(403).render('error', { title: 'دسترسی غیرمجاز', message: 'شما مجوز دسترسی به این بخش را ندارید.' });
+    if (level(req.user) < ROLES[minRole].level) return res.status(403).render('error', { title: req.t('forbidden'), message: req.t('forbidden_msg') });
     next();
   };
 }
@@ -137,7 +137,7 @@ function csrfCheck(req, res, next) {
       !crypto.timingSafeEqual(Buffer.from(t), Buffer.from(req.session.csrf))) {
     // حذف الملفات المرفوعة في طلب مرفوض
     for (const arr of Object.values(req.files || {})) for (const f of [].concat(arr)) fs.rm(f.path, { force: true }, () => {});
-    return res.status(403).render('error', { title: 'خطای امنیتی', message: 'نشست شما منقضی شده است. صفحه را دوباره بارگذاری کنید.' });
+    return res.status(403).render('error', { title: req.t('csrf_title'), message: req.t('csrf_msg') });
   }
   next();
 }
@@ -151,18 +151,6 @@ function back(req, res, fallback = '/') {
 function flash(req, type, msg) { (req.session.flash ||= []).push({ type, msg }); }
 
 // ---------- التنسيق ----------
-const faDate = s => {
-  if (!s) return '';
-  try { return new Intl.DateTimeFormat('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(s.replace(' ', 'T') + 'Z')); }
-  catch { return s; }
-};
-const faNum = n => Number(n || 0).toLocaleString('fa-IR');
-function fmtSize(b) {
-  if (b < 1024) return faNum(b) + ' بایت';
-  if (b < 1048576) return faNum((b / 1024).toFixed(1)) + ' کیلوبایت';
-  if (b < 1073741824) return faNum((b / 1048576).toFixed(1)) + ' مگابایت';
-  return faNum((b / 1073741824).toFixed(2)) + ' گیگابایت';
-}
 function paginate(total, page, perPage) {
   const pages = Math.max(1, Math.ceil(total / perPage));
   const p = Math.min(Math.max(1, parseInt(page, 10) || 1), pages);
@@ -173,5 +161,5 @@ const int = v => (v === undefined || v === '' || v === null ? null : parseInt(v,
 
 module.exports = {
   SqliteStore, UPLOAD_DIR, ALLOWED, ALL_EXT, IMAGE_EXT, upload, saveFile, deleteFile, fileUrl, isImage,
-  ROLES, level, requireLogin, requireRole, csrfToken, csrfCheck, flash, back, faDate, faNum, fmtSize, paginate, str, int,
+  ROLES, level, requireLogin, requireRole, csrfToken, csrfCheck, flash, back, paginate, str, int,
 };

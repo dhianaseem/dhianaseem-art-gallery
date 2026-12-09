@@ -1,16 +1,17 @@
 <%- include('partials/header') %>
+<p class="muted small"><%= t('translations_hint') %></p>
 <form method="post" enctype="multipart/form-data" class="form admin-form">
   <input type="hidden" name="_csrf" value="<%= csrf %>">
   <div class="two-col wide-first">
     <div class="panel">
-      <label>عنوان *<input name="title" required value="<%= n.title || '' %>"></label>
-      <label>خلاصه<textarea name="summary" rows="2"><%= n.summary || '' %></textarea></label>
-      <label>متن خبر<textarea name="body" rows="14"><%= n.body || '' %></textarea></label>
+      <%- include('partials/ml', { field: 'title', label: t('title'), obj: n, req: true }) %>
+      <%- include('partials/ml', { field: 'summary', label: t('summary'), obj: n, type: 'textarea', rows: 2 }) %>
+      <%- include('partials/ml', { field: 'body', label: t('body'), obj: n, type: 'textarea', rows: 10 }) %>
     </div>
     <div class="panel">
-      <label class="check"><input type="checkbox" name="published" value="1" <%= n.published ? 'checked' : '' %>> منتشر شود</label>
-      <%- include('partials/filefield', { name: 'image', label: 'تصویر خبر', current: n.image_file_id, options: images, accept: 'image/*' }) %>
-      <button class="btn btn-primary btn-block">ذخیره</button>
+      <label class="check"><input type="checkbox" name="published" value="1" <%= n.published ? 'checked' : '' %>> <%= t('publish_it') %></label>
+      <%- include('partials/filefield', { name: 'image', label: t('news_image'), current: n.image_file_id, options: images, accept: 'image/*' }) %>
+      <button class="btn btn-primary btn-block"><%= t('save') %></button>
     </div>
   </div>
 </form>

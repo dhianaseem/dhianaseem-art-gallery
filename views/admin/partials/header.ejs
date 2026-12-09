@@ -1,37 +1,38 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="<%= lang %>" dir="<%= dir %>">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title><%= title %> | پنل مدیریت</title>
+<title><%= title %> | <%= t('admin_panel') %></title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
 <link rel="stylesheet" href="/static/css/style.css">
 <link rel="stylesheet" href="/static/css/admin.css">
 </head>
-<body class="admin">
+<body class="admin" data-lang="<%= lang %>" data-copied="<%= t('copied') %>" data-link-copied="<%= t('link_copied') %>" data-upload-error="<%= t('upload_error') %>">
 <aside class="sidebar">
-  <a class="brand" href="/admin"><span class="brand-mark">◈</span> پنل مدیریت</a>
-  <% const badge = n => n ? `<i class="count">${faNum(n)}</i>` : ''; const lv = level(user); const ap = path.replace(/^\/admin/, '') || '/'; %>
+  <a class="brand" href="/admin"><span class="brand-mark">◈</span> <%= t('admin_panel') %></a>
+  <% const badge = n => n ? `<i class="count">${num(n)}</i>` : ''; const lv = level(user); const ap = path.replace(/^\/admin/, '') || '/'; const on = p => ap.startsWith(p) ? 'active' : ''; %>
   <nav>
-    <a href="/admin" class="<%= ap === '/' ? 'active' : '' %>">📊 داشبورد</a>
-    <span class="nav-title">محتوا</span>
-    <a href="/admin/artworks" class="<%= ap.startsWith('/artworks') ? 'active' : '' %>">🖼 آثار هنری <%- badge(counts.pending) %></a>
-    <a href="/admin/terms" class="<%= ap.startsWith('/terms') ? 'active' : '' %>">🏷 دسته‌بندی‌ها</a>
-    <a href="/admin/files" class="<%= ap.startsWith('/files') ? 'active' : '' %>">📁 مدیریت فایل‌ها</a>
-    <a href="/admin/news" class="<%= ap.startsWith('/news') ? 'active' : '' %>">📰 اخبار</a>
-    <a href="/admin/courses" class="<%= ap.startsWith('/courses') ? 'active' : '' %>">🎓 مدرسه</a>
-    <a href="/admin/comments" class="<%= ap.startsWith('/comments') ? 'active' : '' %>">💬 نظرات <%- badge(counts.comments) %></a>
+    <a href="/admin" class="<%= ap === '/' ? 'active' : '' %>">📊 <%= t('dashboard') %></a>
+    <span class="nav-title"><%= t('content') %></span>
+    <a href="/admin/artworks" class="<%= on('/artworks') %>">🖼 <%= t('artworks') %> <%- badge(counts.pending) %></a>
+    <a href="/admin/terms" class="<%= on('/terms') %>">🏷 <%= t('terms') %></a>
+    <a href="/admin/files" class="<%= on('/files') %>">📁 <%= t('files') %></a>
+    <a href="/admin/news" class="<%= on('/news') %>">📰 <%= t('news_admin') %></a>
+    <a href="/admin/courses" class="<%= on('/courses') %>">🎓 <%= t('school') %></a>
+    <a href="/admin/comments" class="<%= on('/comments') %>">💬 <%= t('comments') %> <%- badge(counts.comments) %></a>
     <% if (lv >= ROLES.admin.level) { %>
-    <span class="nav-title">مدیریت</span>
-    <a href="/admin/users" class="<%= ap.startsWith('/users') ? 'active' : '' %>">👥 کاربران و مدیران</a>
-    <a href="/admin/messages" class="<%= ap.startsWith('/messages') ? 'active' : '' %>">✉ پیام‌ها <%- badge(counts.messages) %></a>
-    <a href="/admin/settings" class="<%= ap.startsWith('/settings') ? 'active' : '' %>">⚙ تنظیمات</a>
-    <a href="/admin/logs" class="<%= ap.startsWith('/logs') ? 'active' : '' %>">📜 گزارش فعالیت‌ها</a>
+    <span class="nav-title"><%= t('management') %></span>
+    <a href="/admin/users" class="<%= on('/users') %>">👥 <%= t('users') %></a>
+    <a href="/admin/messages" class="<%= on('/messages') %>">✉ <%= t('messages') %> <%- badge(counts.messages) %></a>
+    <a href="/admin/settings" class="<%= on('/settings') %>">⚙ <%= t('settings') %></a>
+    <a href="/admin/logs" class="<%= on('/logs') %>">📜 <%= t('logs') %></a>
     <% } %>
   </nav>
   <div class="sidebar-foot">
-    <div><b><%= user.name %></b><small><%= ROLES[user.role].label %></small></div>
-    <a href="/" target="_blank">مشاهده سایت</a> · <a href="/account">حساب من</a>
-    <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="linklike">خروج</button></form>
+    <%- include('../../partials/lang-switch') %>
+    <div><b><%= user.name %></b><small><%= roleLabel(user.role) %></small></div>
+    <a href="/" target="_blank"><%= t('view_site') %></a> · <a href="/account"><%= t('account') %></a>
+    <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="linklike"><%= t('logout') %></button></form>
   </div>
 </aside>
 <div class="admin-main">

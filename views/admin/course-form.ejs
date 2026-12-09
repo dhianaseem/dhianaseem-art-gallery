@@ -1,24 +1,22 @@
 <%- include('partials/header') %>
+<p class="muted small"><%= t('translations_hint') %></p>
 <form method="post" enctype="multipart/form-data" class="form admin-form">
   <input type="hidden" name="_csrf" value="<%= csrf %>">
   <div class="two-col wide-first">
     <div class="panel">
-      <label>عنوان دوره *<input name="title" required value="<%= c.title || '' %>"></label>
-      <div class="row3">
-        <label>مدرس<input name="teacher" value="<%= c.teacher || '' %>"></label>
-        <label>سطح<input name="level" value="<%= c.level || 'مقدماتی' %>" list="levels"></label>
-        <label>مدت<input name="duration" value="<%= c.duration || '' %>"></label>
-      </div>
-      <datalist id="levels"><option value="مقدماتی"><option value="متوسط"><option value="پیشرفته"></datalist>
-      <label>هزینه<input name="price" value="<%= c.price || 'رایگان' %>"></label>
-      <label>خلاصه<textarea name="summary" rows="2"><%= c.summary || '' %></textarea></label>
-      <label>سرفصل‌ها و توضیحات<textarea name="body" rows="12"><%= c.body || '' %></textarea></label>
+      <%- include('partials/ml', { field: 'title', label: t('title'), obj: c, req: true }) %>
+      <label><%= t('teacher') %><input name="teacher" value="<%= c.teacher || '' %>"></label>
+      <%- include('partials/ml', { field: 'level', label: t('level'), obj: c }) %>
+      <%- include('partials/ml', { field: 'duration', label: t('duration'), obj: c }) %>
+      <%- include('partials/ml', { field: 'price', label: t('price'), obj: c }) %>
+      <%- include('partials/ml', { field: 'summary', label: t('summary'), obj: c, type: 'textarea', rows: 2 }) %>
+      <%- include('partials/ml', { field: 'body', label: t('syllabus'), obj: c, type: 'textarea', rows: 8 }) %>
     </div>
     <div class="panel">
-      <label class="check"><input type="checkbox" name="published" value="1" <%= c.published ? 'checked' : '' %>> فعال</label>
-      <%- include('partials/filefield', { name: 'image', label: 'تصویر دوره', current: c.image_file_id, options: images, accept: 'image/*' }) %>
-      <%- include('partials/filefield', { name: 'attachment', label: 'فایل پیوست (جزوه، ویدیو…)', current: c.attachment_file_id, options: files }) %>
-      <button class="btn btn-primary btn-block">ذخیره</button>
+      <label class="check"><input type="checkbox" name="published" value="1" <%= c.published ? 'checked' : '' %>> <%= t('active') %></label>
+      <%- include('partials/filefield', { name: 'image', label: t('course_image'), current: c.image_file_id, options: images, accept: 'image/*' }) %>
+      <%- include('partials/filefield', { name: 'attachment', label: t('attachment_hint'), current: c.attachment_file_id, options: files }) %>
+      <button class="btn btn-primary btn-block"><%= t('save') %></button>
     </div>
   </div>
 </form>

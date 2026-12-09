@@ -1,11 +1,11 @@
 <%- include('partials/header') %>
-<div class="toolbar"><a class="btn btn-primary" href="/admin/news/new">+ خبر جدید</a></div>
+<div class="toolbar"><a class="btn btn-primary" href="/admin/news/new">+ <%= t('new_news') %></a></div>
 <table class="table">
-  <thead><tr><th>عنوان</th><th>وضعیت</th><th>بازدید</th><th>تاریخ</th><th></th></tr></thead>
+  <thead><tr><th><%= t('title') %></th><th><%= t('status') %></th><th><%= t('views') %></th><th><%= t('date') %></th><th></th></tr></thead>
   <% items.forEach(n => { %>
-  <tr><td><a href="/admin/news/<%= n.id %>"><%= n.title %></a></td><td><%= n.published ? 'منتشر شده' : 'پیش‌نویس' %></td><td><%= faNum(n.views) %></td><td><%= faDate(n.created_at) %></td>
-    <td class="ops"><a class="btn btn-sm" href="/news/<%= encodeURIComponent(n.slug) %>" target="_blank">نمایش</a>
-      <form method="post" action="/admin/news/<%= n.id %>/delete" data-confirm="خبر حذف شود؟"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger">حذف</button></form></td></tr>
+  <tr><td><a href="/admin/news/<%= n.id %>"><%= L(n, 'title') %></a></td><td><%= n.published ? t('st_published') : t('st_draft') %></td><td><%= num(n.views) %></td><td><%= fdate(n.created_at) %></td>
+    <td class="ops"><a class="btn btn-sm" href="/news/<%= encodeURIComponent(n.slug) %>" target="_blank"><%= t('view') %></a>
+      <form method="post" action="/admin/news/<%= n.id %>/delete" data-confirm="<%= t('confirm_delete_x', { x: L(n, 'title') }) %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger"><%= t('delete') %></button></form></td></tr>
   <% }) %>
 </table>
 <%- include('partials/footer') %>

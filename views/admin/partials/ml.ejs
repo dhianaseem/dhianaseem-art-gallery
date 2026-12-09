@@ -1,0 +1,12 @@
+<%# حقل متعدد اللغات: field, label, obj, type ('input'|'textarea'), rows, req %>
+<div class="ml-field">
+  <b><%= label %><%= typeof req !== 'undefined' && req ? ' ' + t('required_one') : '' %></b>
+  <div class="ml-grid">
+    <% CODES.forEach(l => { const name = l === 'fa' ? field : field + '_' + l; const v = obj[name] || ''; const d = LANGS[l].dir; %>
+      <label class="ml-<%= l %>"><span class="lang-badge"><%= LANGS[l].name %></span>
+        <% if (typeof type !== 'undefined' && type === 'textarea') { %><textarea name="<%= name %>" rows="<%= typeof rows !== 'undefined' ? rows : 4 %>" dir="<%= d %>" lang="<%= l %>"><%= v %></textarea>
+        <% } else { %><input name="<%= name %>" value="<%= v %>" dir="<%= d %>" lang="<%= l %>"><% } %>
+      </label>
+    <% }) %>
+  </div>
+</div>

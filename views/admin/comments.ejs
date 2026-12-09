@@ -1,12 +1,12 @@
 <%- include('partials/header') %>
 <table class="table">
-  <thead><tr><th>نام</th><th>متن</th><th>اثر</th><th>تاریخ</th><th></th></tr></thead>
+  <thead><tr><th><%= t('name') %></th><th><%= t('text') %></th><th><%= t('artwork') %></th><th><%= t('date') %></th><th></th></tr></thead>
   <% items.forEach(c => { %>
-  <tr class="<%= c.approved ? '' : 'unread' %>"><td><%= c.name %></td><td><%= c.body %></td><td><a href="/gallery/<%= encodeURIComponent(c.art_slug) %>" target="_blank"><%= c.art_title %></a></td><td><%= faDate(c.created_at) %></td>
+  <tr class="<%= c.approved ? '' : 'unread' %>"><td><%= c.name %></td><td><%= c.body %></td><td><a href="/gallery/<%= encodeURIComponent(c.art_slug) %>" target="_blank"><%= L(c, 'title') %></a></td><td><%= fdate(c.created_at) %></td>
     <td class="ops"><form method="post" action="/admin/comments/<%= c.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>">
-      <% if (!c.approved) { %><button class="btn btn-sm btn-ok" name="action" value="approve">تأیید</button><% } %>
-      <button class="btn btn-sm btn-danger" name="action" value="delete">حذف</button></form></td></tr>
+      <% if (!c.approved) { %><button class="btn btn-sm btn-ok" name="action" value="approve"><%= t('approve') %></button><% } %>
+      <button class="btn btn-sm btn-danger" name="action" value="delete"><%= t('delete') %></button></form></td></tr>
   <% }) %>
 </table>
-<% if (!items.length) { %><p class="empty">نظری وجود ندارد.</p><% } %>
+<% if (!items.length) { %><p class="empty"><%= t('no_comments') %></p><% } %>
 <%- include('partials/footer') %>

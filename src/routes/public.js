@@ -4,13 +4,13 @@ const crypto = require('crypto');
 const { db, getSettings } = require('../db');
 const L = require('../lib');
 
-const TERM_TYPES = { topic: 'موضوع', technique: 'تکنیک', branch: 'شاخه هنری', period: 'دوره' };
+const TERM_TYPES = ['topic', 'technique', 'branch', 'period'];
 
 const ART_SELECT = `SELECT a.*, u.name AS artist_user_name FROM artworks a LEFT JOIN users u ON u.id=a.artist_id`;
 const termsByType = () => {
   const all = db.prepare(`SELECT t.*, (SELECT COUNT(*) FROM artwork_terms x JOIN artworks a ON a.id=x.artwork_id
     WHERE x.term_id=t.id AND a.status='published') AS cnt FROM terms t ORDER BY sort, name`).all();
-  const g = {}; for (const k of Object.keys(TERM_TYPES)) g[k] = all.filter(t => t.type === k); return g;
+  const g = {}; for (const k of TERM_TYPES) g[k] = all.filter(t => t.type === k); return g;
 };
 
 router.get('/', (req, res) => {
@@ -33,7 +33,7 @@ router.get('/', (req, res) => {
 router.get(['/gallery', '/search'], (req, res) => {
   const where = ["a.status='published'"], params = [];
   const active = {};
-  for (const type of Object.keys(TERM_TYPES)) {
+  for (const type of TERM_TYPES) {
     if (req.query[type]) {
       const t = db.prepare('SELECT * FROM terms WHERE type=? AND slug=?').get(type, String(req.query[type]));
       if (t) { active[type] = t; where.push('EXISTS (SELECT 1 FROM artwork_terms x WHERE x.artwork_id=a.id AND x.term_id=?)'); params.push(t.id); }
@@ -41,8 +41,11 @@ router.get(['/gallery', '/search'], (req, res) => {
   }
   const q = L.str(req.query.q, 100);
   if (q) {
-    where.push('(a.title LIKE ? OR a.description LIKE ? OR a.tags LIKE ? OR a.artist_name LIKE ? OR u.name LIKE ?)');
-    const like = `%${q}%`; params.push(like, like, like, like, like);
+    // البحث بالإملاءين العربي والفارسي (ي/ی، ك/ک) معاً
+    const variants = [...new Set([q, q.replace(/ي/g, 'ی').replace(/ك/g, 'ک'), q.replace(/ی/g, 'ي').replace(/ک/g, 'ك')])];
+    const cols = ['a.title', 'a.title_ar', 'a.title_en', 'a.description', 'a.description_ar', 'a.description_en', 'a.tags', 'a.artist_name', 'u.name'];
+    where.push('(' + variants.flatMap(() => cols.map(c => `${c} LIKE ?`)).join(' OR ') + ')');
+    for (const v of variants) params.push(...cols.map(() => `%${v}%`));
   }
   if (L.int(req.query.artist)) { where.push('a.artist_id=?'); params.push(L.int(req.query.artist)); }
   const order = { popular: 'a.views DESC', liked: 'a.likes DESC', old: 'a.id ASC' }[req.query.sort] || 'a.id DESC';
@@ -50,11 +53,11 @@ router.get(['/gallery', '/search'], (req, res) => {
   const total = db.prepare(`SELECT COUNT(*) c FROM artworks a LEFT JOIN users u ON u.id=a.artist_id WHERE ${w}`).get(...params).c;
   const pg = L.paginate(total, req.query.page, 24);
   const items = db.prepare(`${ART_SELECT} WHERE ${w} ORDER BY ${order} LIMIT ? OFFSET ?`).all(...params, pg.perPage, pg.offset);
-  const heading = q ? `نتایج جستجو برای «${q}»` : Object.values(active).map(t => t.name).join(' / ') || 'گالری آثار';
+  const heading = q ? req.t('search_results', { q }) : Object.values(active).map(t => req.L(t, 'name')).join(' / ') || req.t('gallery');
   res.render('gallery', { title: heading, heading, items, pg, terms: termsByType(), TERM_TYPES, active, q });
 });
 
-router.get('/categories', (req, res) => res.render('categories', { title: 'دسته‌بندی موضوعی', terms: termsByType(), TERM_TYPES }));
+router.get('/categories', (req, res) => res.render('categories', { title: req.t('categories'), terms: termsByType(), TERM_TYPES }));
 
 router.get('/gallery/:slug', (req, res, next) => {
   const a = db.prepare(`${ART_SELECT} WHERE a.slug=?`).get(req.params.slug);
@@ -70,7 +73,7 @@ router.get('/gallery/:slug', (req, res, next) => {
     ORDER BY RANDOM() LIMIT 8`).all(a.id, a.artist_id ?? -1, a.id);
   const comments = db.prepare('SELECT * FROM comments WHERE artwork_id=? AND approved=1 ORDER BY id DESC').all(a.id);
   const liked = !!db.prepare('SELECT 1 FROM likes WHERE artwork_id=? AND voter=?').get(a.id, voterId(req));
-  res.render('artwork', { title: a.title, a, terms, dl, img, related, comments, liked, TERM_TYPES });
+  res.render('artwork', { title: req.L(a, 'title'), a, terms, dl, img, related, comments, liked, TERM_TYPES });
 });
 
 function voterId(req) {
@@ -97,10 +100,10 @@ router.post('/gallery/:id/comment', (req, res) => {
   if (!a) return res.redirect('/gallery');
   const name = req.user ? req.user.name : L.str(req.body.name, 80);
   const body = L.str(req.body.body, 2000);
-  if (!name || body.length < 2) { L.flash(req, 'error', 'نام و متن نظر الزامی است'); return res.redirect('/gallery/' + encodeURIComponent(a.slug)); }
+  if (!name || body.length < 2) { L.flash(req, 'error', req.t('comment_required')); return res.redirect('/gallery/' + encodeURIComponent(a.slug)); }
   const approved = getSettings().comments_moderation === '1' && L.level(req.user) < L.ROLES.editor.level ? 0 : 1;
   db.prepare('INSERT INTO comments(artwork_id,user_id,name,body,approved) VALUES (?,?,?,?,?)').run(a.id, req.user?.id || null, name, body, approved);
-  L.flash(req, 'success', approved ? 'نظر شما ثبت شد' : 'نظر شما پس از تأیید نمایش داده می‌شود');
+  L.flash(req, 'success', approved ? req.t('comment_saved') : req.t('comment_pending'));
   res.redirect('/gallery/' + encodeURIComponent(a.slug) + '#comments');
 });
 
@@ -110,7 +113,7 @@ router.get('/artists', (req, res) => {
     (SELECT COUNT(*) FROM artworks a WHERE a.artist_id=u.id AND a.status='published') cnt
     FROM users u WHERE u.active=1 AND (u.role='artist' OR EXISTS (SELECT 1 FROM artworks a WHERE a.artist_id=u.id AND a.status='published'))
     ORDER BY cnt DESC, u.name`).all();
-  res.render('artists', { title: 'هنرمندان', artists });
+  res.render('artists', { title: req.t('artists'), artists });
 });
 router.get('/artists/:id', (req, res, next) => {
   const u = db.prepare('SELECT id,name,bio,avatar_file_id,created_at FROM users WHERE id=? AND active=1').get(L.int(req.params.id));
@@ -122,13 +125,13 @@ router.get('/artists/:id', (req, res, next) => {
 // المدرسة (الدورات)
 router.get('/dars', (req, res) => {
   const courses = db.prepare('SELECT * FROM courses WHERE published=1 ORDER BY id DESC').all();
-  res.render('school', { title: 'مدرسه هنر', courses });
+  res.render('school', { title: req.t('art_school'), courses });
 });
 router.get('/dars/:slug', (req, res, next) => {
   const c = db.prepare('SELECT * FROM courses WHERE slug=? AND published=1').get(req.params.slug);
   if (!c) return next();
   const att = c.attachment_file_id ? db.prepare('SELECT * FROM files WHERE id=?').get(c.attachment_file_id) : null;
-  res.render('course', { title: c.title, c, att });
+  res.render('course', { title: req.L(c, 'title'), c, att });
 });
 
 // الأخبار
@@ -136,24 +139,24 @@ router.get('/news', (req, res) => {
   const total = db.prepare('SELECT COUNT(*) c FROM news WHERE published=1').get().c;
   const pg = L.paginate(total, req.query.page, 10);
   const items = db.prepare('SELECT * FROM news WHERE published=1 ORDER BY id DESC LIMIT ? OFFSET ?').all(pg.perPage, pg.offset);
-  res.render('news', { title: 'اخبار و اطلاعیه‌ها', items, pg });
+  res.render('news', { title: req.t('news'), items, pg });
 });
 router.get('/news/:slug', (req, res, next) => {
   const n = db.prepare('SELECT * FROM news WHERE slug=? AND published=1').get(req.params.slug);
   if (!n) return next();
   db.prepare('UPDATE news SET views=views+1 WHERE id=?').run(n.id);
-  const others = db.prepare('SELECT id,title,slug,created_at FROM news WHERE published=1 AND id<>? ORDER BY id DESC LIMIT 5').all(n.id);
-  res.render('news-item', { title: n.title, n, others });
+  const others = db.prepare('SELECT id,title,title_ar,title_en,slug,created_at FROM news WHERE published=1 AND id<>? ORDER BY id DESC LIMIT 5').all(n.id);
+  res.render('news-item', { title: req.L(n, 'title'), n, others });
 });
 
-router.get(['/about', '/About'], (req, res) => res.render('about', { title: 'درباره ما' }));
+router.get(['/about', '/About'], (req, res) => res.render('about', { title: req.t('about') }));
 
-router.get('/contact', (req, res) => res.render('contact', { title: 'تماس با ما' }));
+router.get('/contact', (req, res) => res.render('contact', { title: req.t('contact_title') }));
 router.post('/contact', (req, res) => {
   const name = L.str(req.body.name, 100), body = L.str(req.body.body, 5000);
-  if (!name || body.length < 5) { L.flash(req, 'error', 'نام و متن پیام الزامی است'); return res.redirect('/contact'); }
+  if (!name || body.length < 5) { L.flash(req, 'error', req.t('contact_required')); return res.redirect('/contact'); }
   db.prepare('INSERT INTO messages(name,email,subject,body) VALUES (?,?,?,?)').run(name, L.str(req.body.email, 200), L.str(req.body.subject, 200), body);
-  L.flash(req, 'success', 'پیام شما با موفقیت ارسال شد');
+  L.flash(req, 'success', req.t('message_sent'));
   res.redirect('/contact');
 });
 

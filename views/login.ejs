@@ -1,12 +1,12 @@
 <%- include('partials/header') %>
 <section class="container page auth">
-  <h1>ورود به حساب کاربری</h1>
+  <h1><%= t('login_title') %></h1>
   <form method="post" action="/login" class="form">
     <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="next" value="<%= next %>">
-    <label>ایمیل<input type="email" name="email" required dir="ltr" autocomplete="username"></label>
-    <label>رمز عبور<input type="password" name="password" required dir="ltr" autocomplete="current-password"></label>
-    <button class="btn btn-primary btn-block">ورود</button>
+    <label><%= t('email') %><input type="email" name="email" required dir="ltr" autocomplete="username"></label>
+    <label><%= t('password') %><input type="password" name="password" required dir="ltr" autocomplete="current-password"></label>
+    <button class="btn btn-primary btn-block"><%= t('login') %></button>
   </form>
-  <p class="center">حساب ندارید؟ <a href="/register">ثبت‌نام کنید</a></p>
+  <p class="center"><%= t('no_account') %> <a href="/register"><%= t('register_now') %></a></p>
 </section>
 <%- include('partials/footer') %>

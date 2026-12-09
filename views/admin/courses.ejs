@@ -1,10 +1,10 @@
 <%- include('partials/header') %>
-<div class="toolbar"><a class="btn btn-primary" href="/admin/courses/new">+ دوره جدید</a></div>
+<div class="toolbar"><a class="btn btn-primary" href="/admin/courses/new">+ <%= t('new_course') %></a></div>
 <table class="table">
-  <thead><tr><th>عنوان</th><th>مدرس</th><th>سطح</th><th>هزینه</th><th>وضعیت</th><th></th></tr></thead>
+  <thead><tr><th><%= t('title') %></th><th><%= t('teacher') %></th><th><%= t('level') %></th><th><%= t('price') %></th><th><%= t('status') %></th><th></th></tr></thead>
   <% items.forEach(c => { %>
-  <tr><td><a href="/admin/courses/<%= c.id %>"><%= c.title %></a></td><td><%= c.teacher %></td><td><%= c.level %></td><td><%= c.price %></td><td><%= c.published ? 'فعال' : 'غیرفعال' %></td>
-    <td class="ops"><form method="post" action="/admin/courses/<%= c.id %>/delete" data-confirm="دوره حذف شود؟"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger">حذف</button></form></td></tr>
+  <tr><td><a href="/admin/courses/<%= c.id %>"><%= L(c, 'title') %></a></td><td><%= c.teacher %></td><td><%= L(c, 'level') %></td><td><%= L(c, 'price') %></td><td><%= c.published ? t('active') : t('inactive') %></td>
+    <td class="ops"><form method="post" action="/admin/courses/<%= c.id %>/delete" data-confirm="<%= t('confirm_delete_x', { x: L(c, 'title') }) %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger"><%= t('delete') %></button></form></td></tr>
   <% }) %>
 </table>
 <%- include('partials/footer') %>

@@ -1,10 +1,10 @@
 <%- include('partials/header') %>
 <section class="container page">
-  <h1>دسته‌بندی آثار</h1>
-  <% Object.entries(TERM_TYPES).forEach(([type, label]) => { %>
-    <h2 class="sub"><%= label %></h2>
+  <h1><%= t('categories') %></h1>
+  <% TERM_TYPES.forEach(type => { %>
+    <h2 class="sub"><%= t({ topic: 'topics', technique: 'techniques', branch: 'branches', period: 'periods' }[type]) %></h2>
     <div class="tiles">
-      <% terms[type].forEach(t => { %><a href="/gallery?<%= type %>=<%= encodeURIComponent(t.slug) %>"><%= t.name %><small><%= faNum(t.cnt) %> اثر</small></a><% }) %>
+      <% terms[type].forEach(tm => { %><a href="/gallery?<%= type %>=<%= encodeURIComponent(tm.slug) %>"><%= L(tm, 'name') %><small><%= t('n_works', { n: num(tm.cnt) }) %></small></a><% }) %>
     </div>
   <% }) %>
 </section>

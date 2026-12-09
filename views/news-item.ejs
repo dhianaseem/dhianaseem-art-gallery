@@ -1,13 +1,13 @@
 <%- include('partials/header') %>
 <section class="container page with-side">
   <article>
-    <nav class="crumbs"><a href="/news">اخبار</a> / <span><%= n.title %></span></nav>
-    <h1><%= n.title %></h1>
-    <p class="muted"><%= faDate(n.created_at) %> · <%= faNum(n.views) %> بازدید</p>
+    <nav class="crumbs"><a href="/news"><%= t('news') %></a> / <span><%= L(n, 'title') %></span></nav>
+    <h1><%= L(n, 'title') %></h1>
+    <p class="muted"><%= fdate(n.created_at) %> · <%= t('n_views', { n: num(n.views) }) %></p>
     <% if (n.image_file_id) { %><img class="cover" src="/f/<%= n.image_file_id %>" alt=""><% } %>
-    <% if (n.summary) { %><p class="lead"><%= n.summary %></p><% } %>
-    <div class="prose"><%= n.body %></div>
+    <% if (L(n, 'summary')) { %><p class="lead"><%= L(n, 'summary') %></p><% } %>
+    <div class="prose"><%= L(n, 'body') %></div>
   </article>
-  <aside><h3>سایر اخبار</h3><div class="list"><% others.forEach(o => { %><a class="list-item" href="/news/<%= encodeURIComponent(o.slug) %>"><b><%= o.title %></b><small><%= faDate(o.created_at) %></small></a><% }) %></div></aside>
+  <aside><h3><%= t('other_news') %></h3><div class="list"><% others.forEach(o => { %><a class="list-item" href="/news/<%= encodeURIComponent(o.slug) %>"><b><%= L(o, 'title') %></b><small><%= fdate(o.created_at) %></small></a><% }) %></div></aside>
 </section>
 <%- include('partials/footer') %>

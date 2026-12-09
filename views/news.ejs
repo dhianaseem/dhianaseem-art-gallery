@@ -1,13 +1,13 @@
 <%- include('partials/header') %>
 <section class="container page narrow">
-  <h1>اخبار و اطلاعیه‌ها</h1>
+  <h1><%= t('news') %></h1>
   <% items.forEach(n => { %>
   <a class="news-row" href="/news/<%= encodeURIComponent(n.slug) %>">
     <% if (n.image_file_id) { %><img src="/f/<%= n.image_file_id %>" alt=""><% } %>
-    <div><h3><%= n.title %></h3><small class="muted"><%= faDate(n.created_at) %></small><p><%= n.summary %></p></div>
+    <div><h3><%= L(n, 'title') %></h3><small class="muted"><%= fdate(n.created_at) %></small><p><%= L(n, 'summary') %></p></div>
   </a>
   <% }) %>
-  <% if (!items.length) { %><p class="empty">خبری وجود ندارد.</p><% } %>
+  <% if (!items.length) { %><p class="empty"><%= t('no_news') %></p><% } %>
   <%- include('partials/pagination', { pg }) %>
 </section>
 <%- include('partials/footer') %>

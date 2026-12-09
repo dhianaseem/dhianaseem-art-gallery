@@ -1,15 +1,15 @@
 <%- include('partials/header') %>
 <section class="container page auth">
-  <h1>ثبت‌نام</h1>
+  <h1><%= t('register_title') %></h1>
   <form method="post" action="/register" class="form">
     <input type="hidden" name="_csrf" value="<%= csrf %>">
-    <label>نام و نام خانوادگی<input name="name" required maxlength="100" value="<%= form.name || '' %>"></label>
-    <label>ایمیل<input type="email" name="email" required dir="ltr" value="<%= form.email || '' %>"></label>
-    <label>رمز عبور (حداقل ۸ کاراکتر)<input type="password" name="password" required minlength="8" dir="ltr" autocomplete="new-password"></label>
-    <label>تکرار رمز عبور<input type="password" name="password2" required minlength="8" dir="ltr" autocomplete="new-password"></label>
-    <label class="check"><input type="checkbox" name="artist" value="1"> من هنرمند هستم و می‌خواهم آثارم را ارسال کنم</label>
-    <button class="btn btn-primary btn-block">ثبت‌نام</button>
+    <label><%= t('full_name') %><input name="name" required maxlength="100" value="<%= form.name || '' %>"></label>
+    <label><%= t('email') %><input type="email" name="email" required dir="ltr" value="<%= form.email || '' %>"></label>
+    <label><%= t('password_min') %><input type="password" name="password" required minlength="8" dir="ltr" autocomplete="new-password"></label>
+    <label><%= t('password_repeat') %><input type="password" name="password2" required minlength="8" dir="ltr" autocomplete="new-password"></label>
+    <label class="check"><input type="checkbox" name="artist" value="1"> <%= t('i_am_artist') %></label>
+    <button class="btn btn-primary btn-block"><%= t('register') %></button>
   </form>
-  <p class="center">قبلاً ثبت‌نام کرده‌اید؟ <a href="/login">وارد شوید</a></p>
+  <p class="center"><%= t('have_account') %> <a href="/login"><%= t('login_now') %></a></p>
 </section>
 <%- include('partials/footer') %>

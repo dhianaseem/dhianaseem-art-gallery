@@ -1,14 +1,14 @@
 <%- include('partials/header') %>
 <% items.forEach(m => { %>
 <div class="panel message <%= m.is_read ? '' : 'unread' %>">
-  <div class="msg-head"><b><%= m.name %></b> <span dir="ltr"><%= m.email %></span> <small class="muted"><%= faDate(m.created_at) %></small></div>
+  <div class="msg-head"><b><%= m.name %></b> <span dir="ltr"><%= m.email %></span> <small class="muted"><%= fdate(m.created_at) %></small></div>
   <% if (m.subject) { %><h3><%= m.subject %></h3><% } %>
   <p class="prose"><%= m.body %></p>
   <form method="post" action="/admin/messages/<%= m.id %>" class="ops"><input type="hidden" name="_csrf" value="<%= csrf %>">
-    <% if (!m.is_read) { %><button class="btn btn-sm" name="action" value="read">خوانده شد</button><% } %>
-    <% if (m.email) { %><a class="btn btn-sm" href="mailto:<%= m.email %>?subject=<%= encodeURIComponent('پاسخ: ' + (m.subject || '')) %>">پاسخ با ایمیل</a><% } %>
-    <button class="btn btn-sm btn-danger" name="action" value="delete">حذف</button></form>
+    <% if (!m.is_read) { %><button class="btn btn-sm" name="action" value="read"><%= t('mark_read') %></button><% } %>
+    <% if (m.email) { %><a class="btn btn-sm" href="mailto:<%= m.email %>?subject=<%= encodeURIComponent(t('reply_prefix') + (m.subject || '')) %>"><%= t('reply_email') %></a><% } %>
+    <button class="btn btn-sm btn-danger" name="action" value="delete"><%= t('delete') %></button></form>
 </div>
 <% }) %>
-<% if (!items.length) { %><p class="empty">پیامی وجود ندارد.</p><% } %>
+<% if (!items.length) { %><p class="empty"><%= t('no_messages') %></p><% } %>
 <%- include('partials/footer') %>

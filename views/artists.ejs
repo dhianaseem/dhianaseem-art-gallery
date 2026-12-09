@@ -1,12 +1,12 @@
 <%- include('partials/header') %>
 <section class="container page">
-  <h1>هنرمندان</h1>
-  <% if (!artists.length) { %><p class="empty">هنوز هنرمندی ثبت نشده است.</p><% } %>
+  <h1><%= t('artists') %></h1>
+  <% if (!artists.length) { %><p class="empty"><%= t('no_artists') %></p><% } %>
   <div class="artists-grid">
     <% artists.forEach(u => { %>
     <a class="artist-card" href="/artists/<%= u.id %>">
       <span class="avatar lg"><% if (u.avatar_file_id) { %><img src="/f/<%= u.avatar_file_id %>" alt=""><% } else { %><%= u.name[0] %><% } %></span>
-      <b><%= u.name %></b><small><%= faNum(u.cnt) %> اثر</small>
+      <b><%= u.name %></b><small><%= t('n_works', { n: num(u.cnt) }) %></small>
       <% if (u.bio) { %><p><%= u.bio.slice(0, 120) %></p><% } %>
     </a>
     <% }) %>

@@ -189,33 +189,60 @@ function log(userId, action, details = '') {
   db.prepare('INSERT INTO activity_log(user_id, action, details) VALUES (?,?,?)').run(userId || null, action, details);
 }
 
+// ---------- الترجمة: أعمدة إضافية لكل لغة ----------
+const ML_FIELDS = {
+  artworks: ['title', 'description'],
+  terms: ['name', 'description'],
+  news: ['title', 'summary', 'body'],
+  courses: ['title', 'summary', 'body', 'level', 'duration', 'price'],
+};
+const ML_SETTINGS = ['site_name', 'site_tagline', 'about', 'footer_text', 'contact_address'];
+const OTHER_LANGS = ['ar', 'en'];
+function migrate() {
+  for (const [table, fields] of Object.entries(ML_FIELDS)) {
+    const have = new Set(db.prepare(`PRAGMA table_info(${table})`).all().map(c => c.name));
+    for (const f of fields) for (const l of OTHER_LANGS) {
+      if (!have.has(`${f}_${l}`)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${f}_${l} TEXT NOT NULL DEFAULT ''`);
+    }
+  }
+}
+migrate();
+
 // ---------- بيانات أولية ----------
+// [فارسی, العربية, English]
+const SEED_TERMS = {
+  topic: [['قرآنی', 'قرآني', 'Quranic'], ['نبوی', 'نبوي', 'Prophetic'], ['اهل بیت (ع)', 'أهل البيت (ع)', 'Ahl al-Bayt'], ['عاشورایی', 'عاشورائي', 'Ashura'],
+    ['مهدویت', 'المهدوية', 'Mahdism'], ['شهادت', 'الشهادة', 'Martyrdom'], ['دفاع مقدس', 'الدفاع المقدس', 'Sacred Defense'], ['انقلاب اسلامی', 'الثورة الإسلامية', 'Islamic Revolution'],
+    ['فلسطین و مقاومت', 'فلسطين والمقاومة', 'Palestine & Resistance'], ['رضوی', 'رضوي', 'Razavi']],
+  technique: [['دیجیتال', 'رقمي', 'Digital'], ['تایپوگرافی', 'تايبوغرافي', 'Typography'], ['موشن گرافیک', 'موشن غرافيك', 'Motion graphics'], ['رنگ و روغن', 'زيتي', 'Oil paint'],
+    ['آبرنگ', 'ألوان مائية', 'Watercolor'], ['قلم و مرکب', 'قلم وحبر', 'Pen & ink'], ['کاشی', 'كاشي', 'Tile'], ['کلاژ', 'كولاج', 'Collage'], ['سه‌بعدی (3D)', 'ثلاثي الأبعاد (3D)', '3D'],
+    ['عکاسی', 'تصوير فوتوغرافي', 'Photography'], ['معرق', 'تطعيم', 'Marquetry'], ['سفال', 'فخار', 'Pottery']],
+  branch: [['خوشنویسی', 'الخط', 'Calligraphy'], ['نقاشی', 'الرسم', 'Painting'], ['گرافیک و پوستر', 'الغرافيك والملصقات', 'Graphic & poster'], ['تصویرسازی', 'الرسم التوضيحي', 'Illustration'],
+    ['عکاسی', 'التصوير', 'Photography'], ['مجسمه‌سازی', 'النحت', 'Sculpture'], ['نگارگری', 'المنمنمات', 'Miniature'], ['صنایع دستی', 'الحرف اليدوية', 'Handicrafts'], ['معماری', 'العمارة', 'Architecture']],
+  period: [['معاصر', 'معاصر', 'Contemporary'], ['قاجار', 'القاجاري', 'Qajar'], ['صفوی', 'الصفوي', 'Safavid'], ['تیموری', 'التيموري', 'Timurid'], ['ایلخانی', 'الإيلخاني', 'Ilkhanid'], ['سلجوقی', 'السلجوقي', 'Seljuk']],
+};
+
 function seed() {
   const defaults = {
-    site_name: 'نگارخانه هنر آیینی',
-    site_tagline: 'پایگاه آثار هنرمندان متعهد',
+    site_name: 'نگارخانه هنر آیینی', site_name_ar: 'معرض الفن الشعائري', site_name_en: 'Gallery of Devotional Art',
+    site_tagline: 'پایگاه آثار هنرمندان متعهد', site_tagline_ar: 'منصة أعمال الفنانين الملتزمين', site_tagline_en: 'A home for the works of committed artists',
     about: 'این پایگاه فضایی است برای معرفی و نمایش آثار هنری با مضامین دینی و آیینی. اهداف ما: ایجاد آرشیو آثار هنری قدیم و معاصر، معرفی هنرمندان متعهد به جامعه هنری، و آموزش هنر از طریق مدرسه آنلاین.',
-    contact_phone: '',
-    contact_email: '',
-    contact_address: '',
-    footer_text: 'تمامی حقوق محفوظ است.',
-    upload_max_mb: '200',
-    allow_registration: '1',
-    comments_moderation: '1',
+    about_ar: 'هذه المنصة فضاء للتعريف بالأعمال الفنية ذات المضامين الدينية والشعائرية وعرضها. أهدافنا: إنشاء أرشيف للأعمال الفنية القديمة والمعاصرة، وتعريف المجتمع الفني بالفنانين الملتزمين، وتعليم الفن عبر المدرسة الإلكترونية.',
+    about_en: 'This platform showcases artworks with religious and devotional themes. Our goals: building an archive of historic and contemporary art, introducing committed artists to the art community, and teaching art through our online school.',
+    contact_phone: '', contact_email: '', contact_address: '', contact_address_ar: '', contact_address_en: '',
+    footer_text: 'تمامی حقوق محفوظ است.', footer_text_ar: 'جميع الحقوق محفوظة.', footer_text_en: 'All rights reserved.',
+    upload_max_mb: '200', allow_registration: '1', comments_moderation: '1', default_lang: 'fa',
   };
   const ins = db.prepare('INSERT OR IGNORE INTO settings(key,value) VALUES (?,?)');
   for (const [k, v] of Object.entries(defaults)) ins.run(k, v);
 
-  const termCount = db.prepare('SELECT COUNT(*) c FROM terms').get().c;
-  if (!termCount) {
-    const t = {
-      topic: ['قرآنی', 'نبوی', 'اهل بیت (ع)', 'عاشورایی', 'مهدویت', 'شهادت', 'دفاع مقدس', 'انقلاب اسلامی', 'فلسطین و مقاومت', 'رضوی'],
-      technique: ['دیجیتال', 'تایپوگرافی', 'موشن گرافیک', 'رنگ و روغن', 'آبرنگ', 'قلم و مرکب', 'کاشی', 'کلاژ', 'سه‌بعدی (3D)', 'عکاسی', 'معرق', 'سفال'],
-      branch: ['خوشنویسی', 'نقاشی', 'گرافیک و پوستر', 'تصویرسازی', 'عکاسی', 'مجسمه‌سازی', 'نگارگری', 'صنایع دستی', 'معماری'],
-      period: ['معاصر', 'قاجار', 'صفوی', 'تیموری', 'ایلخانی', 'سلجوقی'],
-    };
-    const insT = db.prepare('INSERT INTO terms(type,name,slug,sort) VALUES (?,?,?,?)');
-    for (const [type, names] of Object.entries(t)) names.forEach((n, i) => insT.run(type, n, slugify(n), i));
+  if (!db.prepare('SELECT COUNT(*) c FROM terms').get().c) {
+    const insT = db.prepare('INSERT INTO terms(type,name,name_ar,name_en,slug,sort) VALUES (?,?,?,?,?,?)');
+    for (const [type, rows] of Object.entries(SEED_TERMS)) rows.forEach(([fa, ar, en], i) => insT.run(type, fa, ar, en, slugify(fa), i));
+  } else {
+    // ترجمة التصنيفات الافتراضية في قواعد البيانات القديمة
+    const up = db.prepare("UPDATE terms SET name_ar=CASE WHEN name_ar='' THEN ? ELSE name_ar END, name_en=CASE WHEN name_en='' THEN ? ELSE name_en END WHERE type=? AND name=?");
+    for (const [type, rows] of Object.entries(SEED_TERMS)) for (const [fa, ar, en] of rows) up.run(ar, en, type, fa);
   }
 
   const userCount = db.prepare('SELECT COUNT(*) c FROM users').get().c;
@@ -224,22 +251,30 @@ function seed() {
     const pass = process.env.ADMIN_PASSWORD || 'admin12345';
     db.prepare("INSERT INTO users(name,email,password_hash,role) VALUES (?,?,?,'superadmin')")
       .run('مدیر کل', email, bcrypt.hashSync(pass, 10));
-    console.log(`\n[setup] تم إنشاء المدير العام: ${email} / ${pass}  ← غيّر كلمة المرور فوراً\n`);
+    console.log(`\n[setup] Super admin created: ${email} / ${pass}  <- change this password now\n`);
   }
 
   if (!db.prepare('SELECT COUNT(*) c FROM news').get().c) {
-    db.prepare('INSERT INTO news(title,slug,summary,body) VALUES (?,?,?,?)').run(
-      'راه‌اندازی پایگاه', 'راه-اندازی-پایگاه',
-      'نسخه جدید پایگاه با امکانات گالری، مدرسه و شبکه هنرمندان راه‌اندازی شد.',
-      'نسخه جدید پایگاه راه‌اندازی شد. هنرمندان می‌توانند پس از ثبت‌نام آثار خود را ارسال کنند تا پس از بررسی در گالری منتشر شود.');
+    db.prepare('INSERT INTO news(title,title_ar,title_en,slug,summary,summary_ar,summary_en,body,body_ar,body_en) VALUES (?,?,?,?,?,?,?,?,?,?)').run(
+      'راه‌اندازی پایگاه', 'إطلاق المنصة', 'Platform launch', 'launch',
+      'نسخه جدید پایگاه با امکانات گالری، مدرسه و شبکه هنرمندان راه‌اندازی شد.', 'أُطلقت النسخة الجديدة من المنصة مع المعرض والمدرسة وشبكة الفنانين.', 'The new platform has launched with a gallery, a school and an artist network.',
+      'هنرمندان می‌توانند پس از ثبت‌نام آثار خود را ارسال کنند تا پس از بررسی در گالری منتشر شود.', 'يمكن للفنانين بعد التسجيل إرسال أعمالهم لتُنشر في المعرض بعد المراجعة.', 'After signing up, artists can submit their works to be published in the gallery after review.');
   }
   if (!db.prepare('SELECT COUNT(*) c FROM courses').get().c) {
-    const c = db.prepare('INSERT INTO courses(title,slug,teacher,summary,level,duration) VALUES (?,?,?,?,?,?)');
-    c.run('طراحی پوستر', 'طراحی-پوستر', '', 'اصول ترکیب‌بندی، رنگ و تایپوگرافی در طراحی پوستر.', 'مقدماتی', '۸ جلسه');
-    c.run('تصویرسازی: طراحی شخصیت و صحنه', 'تصویرسازی', '', 'طراحی کاراکتر و فضا برای تصویرسازی و کمیک.', 'متوسط', '۱۰ جلسه');
-    c.run('آموزش کورل دراو', 'کورل-دراو', '', 'کار با نرم‌افزار CorelDRAW از پایه.', 'مقدماتی', '۶ جلسه');
+    const c = db.prepare(`INSERT INTO courses(slug,title,title_ar,title_en,summary,summary_ar,summary_en,level,level_ar,level_en,duration,duration_ar,duration_en,price,price_ar,price_en)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
+    const free = ['رایگان', 'مجاني', 'Free'];
+    c.run('poster-design', 'طراحی پوستر', 'تصميم الملصقات', 'Poster design',
+      'اصول ترکیب‌بندی، رنگ و تایپوگرافی در طراحی پوستر.', 'أسس التكوين واللون والتايبوغرافي في تصميم الملصقات.', 'Composition, colour and typography for poster design.',
+      'مقدماتی', 'مبتدئ', 'Beginner', '۸ جلسه', '8 جلسات', '8 sessions', ...free);
+    c.run('illustration', 'تصویرسازی: طراحی شخصیت و صحنه', 'الرسم التوضيحي: تصميم الشخصيات والمشاهد', 'Illustration: character & scene design',
+      'طراحی کاراکتر و فضا برای تصویرسازی و کمیک.', 'تصميم الشخصيات والأجواء للرسم التوضيحي والقصص المصورة.', 'Designing characters and settings for illustration and comics.',
+      'متوسط', 'متوسط', 'Intermediate', '۱۰ جلسه', '10 جلسات', '10 sessions', ...free);
+    c.run('coreldraw', 'آموزش کورل دراو', 'تعليم كورل درو', 'CorelDRAW essentials',
+      'کار با نرم‌افزار CorelDRAW از پایه.', 'العمل على برنامج CorelDRAW من الصفر.', 'Learn CorelDRAW from scratch.',
+      'مقدماتی', 'مبتدئ', 'Beginner', '۶ جلسه', '6 جلسات', '6 sessions', ...free);
   }
 }
 seed();
 
-module.exports = { db, slugify, uniqueSlug, getSettings, setSetting, log, DATA_DIR };
+module.exports = { db, slugify, uniqueSlug, getSettings, setSetting, log, DATA_DIR, ML_FIELDS, ML_SETTINGS };

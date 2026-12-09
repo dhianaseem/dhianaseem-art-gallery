@@ -119,3 +119,15 @@ h2.sub{margin-top:30px}
   .filters form{position:static}.row3{grid-template-columns:1fr}.news-row{flex-direction:column}.news-row img{width:100%}
   .hero h1{font-size:1.8rem}.profile-head{flex-direction:column;text-align:center}
 }
+/* ---------- اللغات ---------- */
+.lang-switch{display:flex;gap:2px;background:#f1ece2;border-radius:10px;padding:3px}
+.lang-switch a{padding:3px 10px;border-radius:8px;color:var(--muted);font-size:.85rem;white-space:nowrap}
+.lang-switch a.on{background:var(--paper);color:var(--primary);font-weight:700;box-shadow:var(--shadow)}
+.footer-langs{margin-top:14px}.footer-langs .lang-switch{display:inline-flex;background:rgba(255,255,255,.08)}.footer-langs .lang-switch a{display:inline-block;color:#c6cfcd}.footer-langs .lang-switch a.on{background:var(--primary);color:#fff}
+.more::after{content:" ‹"}
+[dir=ltr] .more::after{content:" ›"}
+html[lang=en] body{font-family:Vazirmatn,system-ui,-apple-system,"Segoe UI",sans-serif}
+[dir=ltr] .search input{border-radius:10px 0 0 10px;border-left:1px solid var(--line);border-right:0}
+[dir=ltr] .search button{border-radius:0 10px 10px 0}
+[dir=ltr] .facts th{text-align:left}
+@media(max-width:900px){.lang-switch{order:2}}

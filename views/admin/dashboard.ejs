@@ -1,26 +1,26 @@
 <%- include('partials/header') %>
 <div class="stat-grid">
-  <a href="/admin/artworks?status=published" class="stat"><b><%= faNum(stats.artworks) %></b>اثر منتشرشده</a>
-  <a href="/admin/artworks?status=pending" class="stat warn"><b><%= faNum(stats.pending) %></b>در انتظار بررسی</a>
-  <a href="/admin/users" class="stat"><b><%= faNum(stats.users) %></b>کاربر (<%= faNum(stats.artists) %> هنرمند)</a>
-  <a href="/admin/files" class="stat"><b><%= faNum(stats.files) %></b>فایل · <%= fmtSize(stats.size) %></a>
-  <div class="stat"><b><%= faNum(stats.views) %></b>بازدید آثار</div>
-  <div class="stat"><b><%= faNum(stats.downloads) %></b>دانلود</div>
-  <a href="/admin/news" class="stat"><b><%= faNum(stats.news) %></b>خبر</a>
-  <a href="/admin/courses" class="stat"><b><%= faNum(stats.courses) %></b>دوره</a>
+  <a href="/admin/artworks?status=published" class="stat"><b><%= num(stats.artworks) %></b><%= t('published_works') %></a>
+  <a href="/admin/artworks?status=pending" class="stat warn"><b><%= num(stats.pending) %></b><%= t('pending_review') %></a>
+  <a href="/admin/users" class="stat"><b><%= num(stats.users) %></b><%= t('users_l') %> (<%= t('n_artists', { n: num(stats.artists) }) %>)</a>
+  <a href="/admin/files" class="stat"><b><%= num(stats.files) %></b><%= t('files_l') %> · <%= fsize(stats.size) %></a>
+  <div class="stat"><b><%= num(stats.views) %></b><%= t('artwork_views') %></div>
+  <div class="stat"><b><%= num(stats.downloads) %></b><%= t('downloads') %></div>
+  <a href="/admin/news" class="stat"><b><%= num(stats.news) %></b><%= t('news_l') %></a>
+  <a href="/admin/courses" class="stat"><b><%= num(stats.courses) %></b><%= t('courses_n') %></a>
 </div>
 <div class="quick">
-  <a class="btn btn-primary" href="/admin/artworks/new">+ افزودن اثر</a>
-  <a class="btn" href="/admin/files">⬆ بارگذاری فایل</a>
-  <a class="btn" href="/admin/news/new">+ خبر جدید</a>
-  <% if (level(user) >= ROLES.admin.level) { %><a class="btn" href="/admin/users/new?role=editor">+ افزودن مدیر</a><% } %>
+  <a class="btn btn-primary" href="/admin/artworks/new">+ <%= t('add_artwork') %></a>
+  <a class="btn" href="/admin/files">⬆ <%= t('upload_file') %></a>
+  <a class="btn" href="/admin/news/new">+ <%= t('new_news') %></a>
+  <% if (level(user) >= ROLES.admin.level) { %><a class="btn" href="/admin/users/new?role=editor">+ <%= t('add_admin') %></a><% } %>
 </div>
 <div class="two-col">
-  <div class="panel"><h2>آخرین آثار</h2>
-    <table class="table"><% recent.forEach(a => { %><tr><td><a href="/admin/artworks/<%= a.id %>"><%= a.title %></a></td><td><span class="status s-<%= a.status %>"><%= {published:'منتشر شده',pending:'در انتظار بررسی',draft:'پیش‌نویس',rejected:'رد شده'}[a.status] %></span></td><td><%= faDate(a.created_at) %></td></tr><% }) %></table>
+  <div class="panel"><h2><%= t('latest_works') %></h2>
+    <table class="table"><% recent.forEach(a => { %><tr><td><a href="/admin/artworks/<%= a.id %>"><%= L(a, 'title') %></a></td><td><span class="status s-<%= a.status %>"><%= t('st_' + a.status) %></span></td><td><%= fdate(a.created_at) %></td></tr><% }) %></table>
   </div>
-  <div class="panel"><h2>آخرین فعالیت‌ها</h2>
-    <table class="table"><% logs.forEach(l => { %><tr><td><%= l.name || '—' %></td><td><%= l.action %></td><td class="muted"><%= l.details %></td></tr><% }) %></table>
+  <div class="panel"><h2><%= t('latest_activity') %></h2>
+    <table class="table"><% logs.forEach(l => { %><tr><td><%= l.name || '—' %></td><td><code><%= l.action %></code></td><td class="muted"><%= l.details %></td></tr><% }) %></table>
   </div>
 </div>
 <%- include('partials/footer') %>

@@ -1,42 +1,42 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="<%= lang %>" dir="<%= dir %>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><%= title ? title + ' | ' : '' %><%= site.site_name %></title>
-<meta name="description" content="<%= site.site_tagline %>">
-<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<title><%= title ? title + ' | ' : '' %><%= S('site_name') %></title>
+<meta name="description" content="<%= S('site_tagline') %>">
+<% Object.keys(LANGS).forEach(l => { %><link rel="alternate" hreflang="<%= l %>" href="?lang=<%= l %>"><% }) %>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
 <link rel="stylesheet" href="/static/css/style.css">
 </head>
-<body>
+<body data-lang="<%= lang %>" data-copied="<%= t('copied') %>" data-link-copied="<%= t('link_copied') %>" data-upload-error="<%= t('upload_error') %>">
 <header class="site-header">
   <div class="container header-row">
     <a class="brand" href="/">
       <% if (site.logo_file_id) { %><img src="/f/<%= site.logo_file_id %>" alt=""><% } else { %><span class="brand-mark">◈</span><% } %>
-      <span><strong><%= site.site_name %></strong><small><%= site.site_tagline %></small></span>
+      <span><strong><%= S('site_name') %></strong><small><%= S('site_tagline') %></small></span>
     </a>
     <form class="search" action="/search" method="get">
-      <input type="search" name="q" placeholder="جستجوی اثر، هنرمند، برچسب…" value="<%= typeof q === 'string' ? q : '' %>">
-      <button aria-label="جستجو">⌕</button>
+      <input type="search" name="q" placeholder="<%= t('search_ph') %>" value="<%= typeof q === 'string' ? q : '' %>">
+      <button aria-label="<%= t('search') %>">⌕</button>
     </form>
+    <%- include('lang-switch') %>
     <div class="user-box">
       <% if (user) { %>
-        <% if (isAdmin) { %><a class="btn btn-sm" href="/admin">پنل مدیریت</a><% } %>
+        <% if (isAdmin) { %><a class="btn btn-sm" href="/admin"><%= t('admin_panel') %></a><% } %>
         <a class="btn btn-sm btn-ghost" href="/account"><%= user.name %></a>
-        <form method="post" action="/logout" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-ghost">خروج</button></form>
+        <form method="post" action="/logout" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-ghost"><%= t('logout') %></button></form>
       <% } else { %>
-        <a class="btn btn-sm btn-ghost" href="/login">ورود</a>
-        <a class="btn btn-sm" href="/register">ثبت‌نام</a>
+        <a class="btn btn-sm btn-ghost" href="/login"><%= t('login') %></a>
+        <a class="btn btn-sm" href="/register"><%= t('register') %></a>
       <% } %>
     </div>
-    <button class="menu-toggle" aria-label="منو" onclick="document.body.classList.toggle('nav-open')">☰</button>
+    <button class="menu-toggle" aria-label="<%= t('menu') %>" onclick="document.body.classList.toggle('nav-open')">☰</button>
   </div>
   <nav class="main-nav">
     <div class="container">
-      <% const nav = [['/', 'صفحه اصلی'], ['/gallery', 'گالری آثار'], ['/categories', 'دسته‌بندی موضوعی'], ['/artists', 'هنرمندان'], ['/dars', 'مدرسه'], ['/news', 'اخبار و اطلاعیه‌ها'], ['/about', 'درباره ما'], ['/contact', 'تماس']]; %>
-      <% nav.forEach(([href, label]) => { const on = href === '/' ? path === '/' : path.startsWith(href); %>
-        <a href="<%= href %>" class="<%= on ? 'active' : '' %>"><%= label %></a>
+      <% [['/', 'home'], ['/gallery', 'gallery'], ['/categories', 'categories'], ['/artists', 'artists'], ['/dars', 'school'], ['/news', 'news'], ['/about', 'about'], ['/contact', 'contact']].forEach(([href, key]) => { const on = href === '/' ? path === '/' : path.startsWith(href); %>
+        <a href="<%= href %>" class="<%= on ? 'active' : '' %>"><%= t(key) %></a>
       <% }) %>
     </div>
   </nav>

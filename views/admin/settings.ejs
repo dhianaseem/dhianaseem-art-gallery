@@ -2,26 +2,29 @@
 <form method="post" enctype="multipart/form-data" class="form admin-form">
   <input type="hidden" name="_csrf" value="<%= csrf %>">
   <div class="two-col">
-    <div class="panel"><h2>عمومی</h2>
-      <label>نام سایت<input name="site_name" value="<%= s.site_name %>"></label>
-      <label>شعار<input name="site_tagline" value="<%= s.site_tagline %>"></label>
-      <label>متن درباره ما<textarea name="about" rows="8"><%= s.about %></textarea></label>
-      <label>متن فوتر<input name="footer_text" value="<%= s.footer_text %>"></label>
-      <%- include('partials/filefield', { name: 'logo', label: 'لوگو', current: s.logo_file_id ? +s.logo_file_id : null, options: images, accept: 'image/*' }) %>
+    <div class="panel"><h2><%= t('general') %></h2>
+      <label><%= t('default_lang') %>
+        <select name="default_lang"><% Object.entries(LANGS).forEach(([c, l]) => { %><option value="<%= c %>" <%= s.default_lang === c ? 'selected' : '' %>><%= l.name %></option><% }) %></select>
+      </label>
+      <%- include('partials/ml', { field: 'site_name', label: t('site_name'), obj: s }) %>
+      <%- include('partials/ml', { field: 'site_tagline', label: t('tagline'), obj: s }) %>
+      <%- include('partials/ml', { field: 'about', label: t('about_text'), obj: s, type: 'textarea', rows: 6 }) %>
+      <%- include('partials/ml', { field: 'footer_text', label: t('footer_text'), obj: s }) %>
+      <%- include('partials/filefield', { name: 'logo', label: t('logo'), current: s.logo_file_id ? +s.logo_file_id : null, options: images, accept: 'image/*' }) %>
     </div>
-    <div class="panel"><h2>تماس و شبکه‌های اجتماعی</h2>
-      <label>تلفن<input name="contact_phone" dir="ltr" value="<%= s.contact_phone %>"></label>
-      <label>ایمیل<input name="contact_email" dir="ltr" value="<%= s.contact_email %>"></label>
-      <label>نشانی<textarea name="contact_address" rows="2"><%= s.contact_address %></textarea></label>
-      <% [['social_instagram','اینستاگرام'],['social_telegram','تلگرام'],['social_x','ایکس'],['social_eitaa','ایتا']].forEach(([k,l]) => { %>
-        <label><%= l %> (لینک کامل)<input name="<%= k %>" dir="ltr" value="<%= s[k] || '' %>"></label>
+    <div class="panel"><h2><%= t('contact_social') %></h2>
+      <label><%= t('phone') %><input name="contact_phone" dir="ltr" value="<%= s.contact_phone %>"></label>
+      <label><%= t('email') %><input name="contact_email" dir="ltr" value="<%= s.contact_email %>"></label>
+      <%- include('partials/ml', { field: 'contact_address', label: t('address'), obj: s }) %>
+      <% [['social_instagram','instagram'],['social_telegram','telegram'],['social_x','x'],['social_eitaa','eitaa']].forEach(([k,l]) => { %>
+        <label><%= t('full_link', { x: t(l) }) %><input name="<%= k %>" dir="ltr" value="<%= s[k] || '' %>"></label>
       <% }) %>
-      <h2>امکانات</h2>
-      <label>حداکثر حجم هر فایل (مگابایت)<input type="number" name="upload_max_mb" min="1" value="<%= s.upload_max_mb %>"></label>
-      <label class="check"><input type="checkbox" name="allow_registration" value="1" <%= s.allow_registration === '1' ? 'checked' : '' %>> ثبت‌نام کاربران فعال باشد</label>
-      <label class="check"><input type="checkbox" name="comments_moderation" value="1" <%= s.comments_moderation === '1' ? 'checked' : '' %>> نظرات پس از تأیید نمایش داده شوند</label>
+      <h2><%= t('features') %></h2>
+      <label><%= t('max_size') %><input type="number" name="upload_max_mb" min="1" value="<%= s.upload_max_mb %>"></label>
+      <label class="check"><input type="checkbox" name="allow_registration" value="1" <%= s.allow_registration === '1' ? 'checked' : '' %>> <%= t('allow_reg') %></label>
+      <label class="check"><input type="checkbox" name="comments_moderation" value="1" <%= s.comments_moderation === '1' ? 'checked' : '' %>> <%= t('moderate') %></label>
     </div>
   </div>
-  <button class="btn btn-primary">ذخیره تنظیمات</button>
+  <button class="btn btn-primary"><%= t('save_settings') %></button>
 </form>
 <%- include('partials/footer') %>

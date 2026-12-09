@@ -2,30 +2,30 @@
 <section class="container page gallery-layout">
   <aside class="filters">
     <form method="get" action="/gallery">
-      <input type="search" name="q" value="<%= q %>" placeholder="جستجو در آثار">
-      <% Object.entries(TERM_TYPES).forEach(([type, label]) => { %>
-        <label><%= label %>
+      <input type="search" name="q" value="<%= q %>" placeholder="<%= t('search_in_works') %>">
+      <% TERM_TYPES.forEach(type => { %>
+        <label><%= t('type_' + type) %>
           <select name="<%= type %>" onchange="this.form.submit()">
-            <option value="">همه</option>
-            <% terms[type].forEach(t => { %><option value="<%= t.slug %>" <%= active[type] && active[type].id === t.id ? 'selected' : '' %>><%= t.name %> (<%= faNum(t.cnt) %>)</option><% }) %>
+            <option value=""><%= t('all') %></option>
+            <% terms[type].forEach(tm => { %><option value="<%= tm.slug %>" <%= active[type] && active[type].id === tm.id ? 'selected' : '' %>><%= L(tm, 'name') %> (<%= num(tm.cnt) %>)</option><% }) %>
           </select>
         </label>
       <% }) %>
-      <label>مرتب‌سازی
+      <label><%= t('sort') %>
         <select name="sort" onchange="this.form.submit()">
-          <% [['', 'جدیدترین'], ['popular', 'پربازدیدترین'], ['liked', 'محبوب‌ترین'], ['old', 'قدیمی‌ترین']].forEach(([v, l]) => { %><option value="<%= v %>" <%= (query.sort || '') === v ? 'selected' : '' %>><%= l %></option><% }) %>
+          <% [['', 'newest'], ['popular', 'most_viewed'], ['liked', 'most_liked'], ['old', 'oldest']].forEach(([v, k]) => { %><option value="<%= v %>" <%= (query.sort || '') === v ? 'selected' : '' %>><%= t(k) %></option><% }) %>
         </select>
       </label>
-      <button class="btn btn-block">اعمال فیلتر</button>
-      <a class="btn btn-block btn-ghost" href="/gallery">حذف فیلترها</a>
+      <button class="btn btn-block"><%= t('apply_filters') %></button>
+      <a class="btn btn-block btn-ghost" href="/gallery"><%= t('clear_filters') %></a>
     </form>
   </aside>
   <div>
-    <h1><%= heading %> <small class="muted"><%= faNum(pg.total) %> اثر</small></h1>
+    <h1><%= heading %> <small class="muted"><%= t('n_works', { n: num(pg.total) }) %></small></h1>
     <% if (items.length) { %>
       <div class="grid"><% items.forEach(a => { %><%- include('partials/card', { a }) %><% }) %></div>
       <%- include('partials/pagination', { pg }) %>
-    <% } else { %><p class="empty">اثری یافت نشد.</p><% } %>
+    <% } else { %><p class="empty"><%= t('no_works_found') %></p><% } %>
   </div>
 </section>
 <%- include('partials/footer') %>

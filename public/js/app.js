@@ -1,6 +1,7 @@
 (function () {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const csrf = () => ($('input[name=_csrf]') || {}).value || '';
+  const B = document.body.dataset, locale = { fa: 'fa-IR', ar: 'ar-IQ', en: 'en-GB' }[B.lang] || 'fa-IR';
 
   // اسلايدر الصفحة الرئيسية
   $$('[data-slider]').forEach(sl => {
@@ -13,16 +14,16 @@
     const r = await fetch(`/gallery/${b.dataset.like}/like`, { method: 'POST', headers: { 'x-csrf-token': csrf(), Accept: 'application/json' } });
     if (!r.ok) return;
     const d = await r.json(); b.classList.toggle('liked', d.liked);
-    $('span', b).textContent = Number(d.likes).toLocaleString('fa-IR');
+    $('span', b).textContent = Number(d.likes).toLocaleString(locale);
   }));
 
   // المشاركة
   $$('[data-share]').forEach(b => b.addEventListener('click', async () => {
     if (navigator.share) return navigator.share({ title: document.title, url: location.href }).catch(() => {});
-    await navigator.clipboard.writeText(location.href); b.textContent = 'لینک کپی شد ✓';
+    await navigator.clipboard.writeText(location.href); b.textContent = B.linkCopied;
   }));
   $$('[data-copy]').forEach(b => b.addEventListener('click', async () => {
-    await navigator.clipboard.writeText(location.origin + b.dataset.copy); const t = b.textContent; b.textContent = '✓ کپی شد'; setTimeout(() => (b.textContent = t), 1500);
+    await navigator.clipboard.writeText(location.origin + b.dataset.copy); const t = b.textContent; b.textContent = B.copied; setTimeout(() => (b.textContent = t), 1500);
   }));
 
   // التبويبات
@@ -50,9 +51,9 @@
       const xhr = new XMLHttpRequest();
       xhr.open('POST', form.action);
       prog.hidden = false;
-      xhr.upload.onprogress = ev => { const p = Math.round((ev.loaded / ev.total) * 100); bar.style.width = p + '%'; label.textContent = p.toLocaleString('fa-IR') + '٪'; };
+      xhr.upload.onprogress = ev => { const p = Math.round((ev.loaded / ev.total) * 100); bar.style.width = p + '%'; label.textContent = (p / 100).toLocaleString(locale, { style: 'percent' }); };
       xhr.onload = () => { location.href = xhr.responseURL || location.href; };
-      xhr.onerror = () => { label.textContent = 'خطا در بارگذاری'; };
+      xhr.onerror = () => { label.textContent = B.uploadError; };
       xhr.send(new FormData(form));
     });
   });
